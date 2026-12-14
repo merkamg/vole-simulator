@@ -19,8 +19,21 @@
 
 ## 2. Tarihli Katkı Günlüğü (Git Commit Referanslı)
 
-| Tarih | Üye | Commit SHA | Değiştirilen Dosyalar | Yapılan İş / Kısa Açıklama |
-| :--- | :--- | :---: | :--- | :--- |
+> **Not:** Proje, iki üyenin birlikte yürüttüğü ortak çalışma oturumlarında (pair programming) Mustafa Erkam Genç'in MacBook'u üzerinde geliştirildi. Bu nedenle `git log` çıktısında tüm commit'lerin yazarı **Mustafa Erkam Genç** olarak görünür. Aşağıdaki "Katkıda Bulunan" sütunu, her commit'teki işi hangi üyenin/üyelerin yaptığını gösterir.
+
+| Tarih | Commit SHA | Commit'i Atan | Katkıda Bulunan | Değiştirilen Dosyalar | Yapılan İş / Kısa Açıklama |
+| :--- | :---: | :--- | :--- | :--- | :--- |
+| `14.12.2026` | `4f1cc6c` | Mustafa Erkam Genç | Mustafa Erkam Genç | `memory.py`, `.gitignore` | 256 bayt ana bellek ve hex program yükleyici altyapısı kuruldu. |
+| `14.12.2026` | `5ec08a4` | Mustafa Erkam Genç | Fatih Yasin Cengiz (Mustafa ile birlikte) | `float8.py`, `tests/test_float8.py` | 8-bit Excess-4 float8 modülü ve ilk birim testleri oluşturuldu. |
+| `14.12.2026` | `1baf088` | Mustafa Erkam Genç | Mustafa Erkam Genç | `cpu.py` | Vole CPU kayıtçıları (`R0`–`RF`), `PC`/`IR`, Fetch–Decode–Execute döngüsü ve `1`–`C` opcode'ları eklendi. |
+| `14.12.2026` | `707a1da` | Mustafa Erkam Genç | Mustafa Erkam Genç & Fatih Yasin Cengiz | `vole.py`, `tests/test_vole.py` | CLI çalıştırıcı, çıktı biçimlendirici ve ilk entegrasyon testleri eklendi. |
+| `14.12.2026` | `03dc9c3` | Mustafa Erkam Genç | Fatih Yasin Cengiz & Mustafa Erkam Genç | `README.md`, `docs/*.md` | README, 2–3 sayfalık rapor taslağı, katkı kaydı, video senaryosu ve DIR rehberi yazıldı. |
+| `14.12.2026` | `a5c95c8` | Mustafa Erkam Genç | Mustafa Erkam Genç & Fatih Yasin Cengiz | `memory.py`, `cpu.py`, `float8.py`, `vole.py`, `tests/`, `docs/` | COE101 PDF tam uyumu: saf bit/tam sayı `float8.py`, `D`/`E`/`F` opcode'ları, `Cxxx` HALT, `FLOAT OVERFLOW`, `STEP LIMIT REACHED`, `--trace`/`--start`, çok satırlı `ProgramLoadError`, `tests/run_tests.py` (11 program + 31 birim testi). |
+| `14.12.2026` | `a976980` | Mustafa Erkam Genç | Fatih Yasin Cengiz & Mustafa Erkam Genç | `docs/*.docx` | Teslim belgelerinin Word (`.docx`) sürümleri üretildi ve doğrulandı. |
+| `14.12.2026` | `b45185b` | Mustafa Erkam Genç | Mustafa Erkam Genç & Fatih Yasin Cengiz | `docs/DIR_*.md`, `docs/DIR_*.docx` | Takım üyesi bilgileri dolduruldu, bireysel DIR formları üretildi. |
+| `14.12.2026` | *(son commit)* | Mustafa Erkam Genç | Mustafa Erkam Genç & Fatih Yasin Cengiz | `docs/`, `README.md` | Katkı kaydı git geçmişiyle eşleştirildi, video senaryosu ve README teslim için son haline getirildi. |
+
+--- | :--- | :---: | :--- | :--- |
 | `14.12.2026` | Mustafa Erkam Genç (`230611020`) | `4f1cc6c` | `memory.py`, `.gitignore` | 256 bayt ana bellek ve hex program yükleyici altyapısı kuruldu. |
 | `14.12.2026` | Fatih Yasin Cengiz (`230611025`) | `5ec08a4` | `float8.py`, `tests/test_float8.py` | 8-bit Excess-4 float8 modülü ve ilk birim testleri oluşturuldu. |
 | `14.12.2026` | Mustafa Erkam Genç (`230611020`) | `1baf088` | `cpu.py` | Vole CPU kayıtçıları (`R0`–`RF`), `PC`/`IR`, Fetch–Decode–Execute döngüsü ve `1`–`C` opcode'ları eklendi. |

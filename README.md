@@ -4,6 +4,8 @@ Bu proje, **COE101** dersi kapsamında J. Glenn Brookshear'ın *Computer Science
 
 Simülatör; tek ve paylaşımlı **256 baytlık ana bellek** (`0x00`–`0xFF`, von Neumann mimarisi — kendi kendini değiştiren kod destekli), **16 adet 8-bit genel amaçlı kaydedici** (`R0`–`RF`), **8-bit Program Sayacı** (`PC`) ve **16-bit Komut Kaydedicisi** (`IR`) ile **Fetch–Decode–Execute** döngüsünü deterministik olarak yürütür.
 
+**GitHub:** https://github.com/merkamg/vole-simulator
+
 ---
 
 ## Klasör Yapısı

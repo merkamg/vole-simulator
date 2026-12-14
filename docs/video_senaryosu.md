@@ -75,9 +75,9 @@
 python3 vole.py tests/programs/sample_pdf_add.txt --trace
 
 # 2. ve 3. Ders tarafından paylaşılan diğer 2 public sample program
-# (Dosya adlarını dersten indirilen gerçek yollarla çalıştırın)
-python3 vole.py <public_sample_2.txt>
-python3 vole.py <public_sample_3.txt>
+# ÇEKİMDEN ÖNCE: Blackboard'dan indirip tests/programs/ altına bu adlarla kaydedin
+python3 vole.py tests/programs/public_sample_2.txt
+python3 vole.py tests/programs/public_sample_3.txt
 
 # --- B) Kendi Yazdığımız Testlerden En Az 3 Tanesi ---
 # 1. Rol A: Dolaylı LOAD/STORE (D/E) ve OUTPUT modları (0/1/2)

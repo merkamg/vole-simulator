@@ -2,7 +2,8 @@
 
 **Ders:** COE101 — Bilgisayar Mühendisliğine Giriş  
 **Proje:** Vole Makinesi Simülatörü (Brookshear Ek C)  
-**Teslim Tarihi:** `[GG.AA.YYYY]`
+**Takım:** Mustafa Erkam Genç (`230611020`) & Fatih Yasin Cengiz (`230611025`)  
+**Teslim Tarihi:** 16.12.2026
 
 > **Dürüstlük ve Şeffaflık Hatırlatması (ÖNEMLİ):**  
 > Bu belge bir şablondur. **İSTÜN AI Kullanım Politikası** gereği her öğrenci, hangi iş paketinde (WP) hangi yapay zekâ araçlarını **gerçekte** ne amaçla kullandığını **%100 dürüst ve şeffaf** biçimde beyan etmekle yükümlüdür. Kullanılan bir aracı gizlemek veya kullanılmayan bir katkıyı kendine mal etmek akademik dürüstlük ihlalidir. **Kırmızı (Red)** etiketli değerlendirmelerde yapay zekâ kullanımı kesinlikle yasaktır.
@@ -24,26 +25,11 @@
 
 ## 2. Bireysel Sorumluluk ve AI Beyan Formları (Her Üye Ayrı Doldurur)
 
-### Rol A — Bellek, Yükleyici ve CLI (`memory.py`, `vole.py`, `tests/programs/test_a*.txt`)
-- **Ad Soyad / Öğrenci No:** `[AD SOYAD - ÖĞRENCİ NO]`
-- **Sorumlu Olduğum Dosyalar:** `memory.py`, `vole.py`, `tests/programs/test_a1_indirect_def.txt`, `tests/programs/test_a2_self_modify.txt`, `README.md`
-- **Kullanılan AI Araçları ve Amacı:** `[Gerçekte kullanılan araç adı, tarih, kısa amaç — veya "Kullanılmadı"]`
-- **Doğrulama Beyanı:** Sorumlu olduğum tüm satırları kendim inceledim, çalıştırdım ve sözlü kontrolde adım adım açıklayabilirim.  
-  **İmza:** `[İMZA]` — **Tarih:** `[GG.AA.YYYY]`
+### Mustafa Erkam Genç (`230611020`) — Rol A & B (`memory.py`, `vole.py`, `cpu.py`)
+- Bireysel DIR formu: `docs/DIR_Mustafa_Erkam_Genc_230611020.docx`
 
-### Rol B — CPU Çekirdeği ve Entegrasyon Testleri (`cpu.py`, `tests/test_vole.py`, `tests/programs/test_b*.txt`)
-- **Ad Soyad / Öğrenci No:** `[AD SOYAD - ÖĞRENCİ NO]`
-- **Sorumlu Olduğum Dosyalar:** `cpu.py`, `tests/test_vole.py`, `tests/run_tests.py`, `tests/programs/test_b1_loop_twos_comp.txt`, `tests/programs/test_b2_bitwise_rot_wrap.txt`
-- **Kullanılan AI Araçları ve Amacı:** `[Gerçekte kullanılan araç adı, tarih, kısa amaç — veya "Kullanılmadı"]`
-- **Doğrulama Beyanı:** Sorumlu olduğum tüm satırları kendim inceledim, çalıştırdım ve sözlü kontrolde adım adım açıklayabilirim.  
-  **İmza:** `[İMZA]` — **Tarih:** `[GG.AA.YYYY]`
-
-### Rol C — Saf Bit/Tam Sayı Float8 ve Dokümantasyon (`float8.py`, `tests/test_float8.py`, `tests/programs/test_c*.txt`, `docs/`)
-- **Ad Soyad / Öğrenci No:** `[AD SOYAD - ÖĞRENCİ NO]`
-- **Sorumlu Olduğum Dosyalar:** `float8.py`, `tests/test_float8.py`, `tests/programs/test_c1_float8_ops.txt`, `tests/programs/test_c2_float_overflow.txt`, `docs/*.md`
-- **Kullanılan AI Araçları ve Amacı:** `[Gerçekte kullanılan araç adı, tarih, kısa amaç — veya "Kullanılmadı"]`
-- **Doğrulama Beyanı:** Sorumlu olduğum tüm satırları kendim inceledim, çalıştırdım ve sözlü kontrolde adım adım açıklayabilirim.  
-  **İmza:** `[İMZA]` — **Tarih:** `[GG.AA.YYYY]`
+### Fatih Yasin Cengiz (`230611025`) — Rol C & Doğrulama (`float8.py`, `tests/`, `docs/`)
+- Bireysel DIR formu: `docs/DIR_Fatih_Yasin_Cengiz_230611025.docx`
 
 ---
 

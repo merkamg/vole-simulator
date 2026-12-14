@@ -122,9 +122,8 @@ python3 tests/run_tests.py
 
 | Rol | Ad Soyad & Öğrenci No | Sorumlu Olduğu Modüller | Temel Görevler |
 | :---: | :--- | :--- | :--- |
-| **Rol A** | `[AD SOYAD - ÖĞRENCİ NO]` | `memory.py`, `vole.py`, `tests/programs/test_a*.txt` | 256 bayt RAM, katı çok satırlı program yükleyici, değişen bellek takibi, CLI (`--trace`, `--start`, `--step-limit`), dolaylı erişim (`D`/`E`) & kendi kendini değiştiren kod testleri |
-| **Rol B** | `[AD SOYAD - ÖĞRENCİ NO]` | `cpu.py`, `tests/test_vole.py`, `tests/programs/test_b*.txt` | Fetch–Decode–Execute motoru, `disassemble()`, `1`–`F` opcode'ları, `5RST` taşma izi, `PC` wrap-around, 1000 adım sınırı ve CPU/CLI birim testleri |
-| **Rol C** | `[AD SOYAD - ÖĞRENCİ NO]` | `float8.py`, `tests/test_float8.py`, `tests/programs/test_c*.txt`, `docs/` | Saf bit/tam sayı Excess-4 float8 aritmetiği, taşma/alt taşma ve kesme testleri, rapor, katkı kaydı, video senaryosu ve DIR/sözlü hazırlık belgeleri |
+| **Rol A & B** | Mustafa Erkam Genç (`230611020`) | `memory.py`, `vole.py`, `cpu.py`, `tests/programs/test_a*.txt`, `tests/programs/test_b*.txt` | 256 bayt RAM, katı çok satırlı program yükleyici, CLI (`--trace`, `--start`, `--step-limit`), Fetch–Decode–Execute motoru, `disassemble()`, `1`–`F` opcode'ları, `5RST` taşma izi, `PC` wrap-around ve 1000 adım sınırı |
+| **Rol C & Doğrulama** | Fatih Yasin Cengiz (`230611025`) | `float8.py`, `tests/test_float8.py`, `tests/test_vole.py`, `tests/run_tests.py`, `tests/programs/test_c*.txt`, `docs/` | Saf bit/tam sayı Excess-4 float8 aritmetiği, otomatik test koşucu (`run_tests.py`), birim/entegrasyon testleri, rapor, katkı kaydı, video senaryosu ve DIR belgeleri |
 
 ---
 

@@ -1,13 +1,13 @@
 # Vole Makinesi Simülatörü — COE101 Proje Teslim Raporu
 
-**Ders:** COE101 — Bilgisayar Mühendisliğine Giriş  
+**Kurum:** İstanbul Sağlık ve Teknoloji Üniversitesi (İSTÜN) — Bilgisayar Mühendisliği Bölümü  
+**Ders:** COE101 — Bilgisayar Mühendisliğine Giriş (Güz 2026–2027)  
 **Proje Başlığı:** Brookshear Ek C (Vole) Makine Dili Simülatörü Tasarımı ve Uygulaması  
-**Tarih:** `[GG.AA.YYYY]`
+**Tarih:** 14.12.2026 (Son Teslim: 16.12.2026)
 
 **Takım Üyeleri:**
-- **Rol A:** `[AD SOYAD - ÖĞRENCİ NO]` (`memory.py`, `vole.py`, Rol A testleri)
-- **Rol B:** `[AD SOYAD - ÖĞRENCİ NO]` (`cpu.py`, `tests/test_vole.py`, Rol B testleri)
-- **Rol C:** `[AD SOYAD - ÖĞRENCİ NO]` (`float8.py`, `tests/test_float8.py`, Rol C testleri, dokümantasyon)
+- **Mustafa Erkam Genç (`230611020`)** — **Rol A & Rol B:** `memory.py`, `vole.py`, `cpu.py`, Rol A ve Rol B test programları
+- **Fatih Yasin Cengiz (`230611025`)** — **Rol C & Doğrulama:** `float8.py`, `tests/test_float8.py`, `tests/test_vole.py`, `tests/run_tests.py`, Rol C test programları ve proje belgeleri
 
 ---
 

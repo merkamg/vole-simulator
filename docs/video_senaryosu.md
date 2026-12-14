@@ -21,12 +21,11 @@
 
 | Zaman Aralığı | Süre | Bölüm | Anlatıcı (Kamerada) |
 | :---: | :---: | :--- | :---: |
-| **0:00 – 0:40** | 0 dk 40 sn | Giriş, Takım Tanıtımı ve Klasör Yapısı | Rol A |
-| **0:40 – 2:00** | 1 dk 20 sn | Rol A Modülü (`memory.py`, `vole.py`): Çalışma, Tasarım Kararı, Çözülen Hata | Rol A |
-| **2:00 – 3:20** | 1 dk 20 sn | Rol B Modülü (`cpu.py`): Çalışma, Tasarım Kararı, Çözülen Hata | Rol B |
-| **3:20 – 4:40** | 1 dk 20 sn | Rol C Modülü (`float8.py`): Çalışma, Tasarım Kararı, Çözülen Hata | Rol C |
-| **4:40 – 6:50** | 2 dk 10 sn | **Kesintisiz Canlı Terminal Demosu** (3 Public Sample + ≥3 Kendi Testimiz + `--trace` + `run_tests.py`) | Rol A / B / C |
-| **6:50 – 7:30** | 0 dk 40 sn | `git log` Gösterimi ve Kapanış | Rol A (veya C) |
+| **0:00 – 0:40** | 0 dk 40 sn | Giriş, Takım Tanıtımı ve Klasör Yapısı | Mustafa Erkam Genç |
+| **0:40 – 2:20** | 1 dk 40 sn | `memory.py`, `vole.py` ve `cpu.py`: Çalışma, Tasarım Kararı, Çözülen Hata | Mustafa Erkam Genç |
+| **2:20 – 4:10** | 1 dk 50 sn | `float8.py` ve `tests/run_tests.py`: Çalışma, Tasarım Kararı, Çözülen Hata | Fatih Yasin Cengiz |
+| **4:10 – 6:50** | 2 dk 40 sn | **Kesintisiz Canlı Terminal Demosu** (3 Public Sample + ≥3 Kendi Testimiz + `--trace` + `run_tests.py`) | Mustafa Erkam Genç & Fatih Yasin Cengiz |
+| **6:50 – 7:30** | 0 dk 40 sn | `git log` Gösterimi ve Kapanış | Fatih Yasin Cengiz |
 
 ---
 
@@ -35,7 +34,7 @@
 ### Bölüm 1: Giriş ve Takım Tanıtımı (0:00 – 0:40) — Rol A
 - **Ekranda:** Proje klasörü (`ls -la`) ve `README.md` opcode tablosu.
 - **Konuşma İpuçları:**
-  - "Merhaba, ben `[Rol A]`, ekip arkadaşlarım `[Rol B]` ve `[Rol C]`. COE101 projemiz olan Brookshear Ek C Vole simülatörünü tanıtacağız."
+  - "Merhaba, ben Mustafa Erkam Genç (`230611020`), ekip arkadaşım Fatih Yasin Cengiz (`230611025`). COE101 final projemiz olan Brookshear Ek C Vole simülatörünü tanıtacağız."
   - "Simülatörümüz 4 ana Python modülünden (`memory.py`, `cpu.py`, `float8.py`, `vole.py`) ve `tests/` paketinden oluşuyor; standart `1`–`C` ile genişletilmiş `D`, `E`, `F` komutlarının tamamını destekliyor."
 
 ---
@@ -117,7 +116,7 @@ python3 tests/run_tests.py
 ---
 
 ## Çekim Öncesi Kontrol Listesi
-- [ ] Ekran paylaşımı + kamera kaydı açık; 3 üyenin tamamı kendi bölümünde kamerada görünüyor.
+- [ ] Ekran paylaşımı + kamera kaydı açık; iki takım üyesi (Mustafa Erkam Genç ve Fatih Yasin Cengiz) kendi bölümlerinde kamerada görünüyor.
 - [ ] Terminal yazı boyutu en az 16pt ve ekran kaydı program çalıştırma sırasında **kesintisiz**.
 - [ ] 3 public sample program + en az 3 kendi testimiz (`--trace` dâhil) çekimden önce denendi.
 - [ ] `python3 tests/run_tests.py` çıktısı `11/11 passed` ve `Ran 31 tests ... OK` veriyor.

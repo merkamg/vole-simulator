@@ -1,66 +1,73 @@
-"""CLI and runner for the Brookshear Vole machine simulator."""
+"""CLI and runner for the COE101 Brookshear Vole machine simulator."""
 
 from __future__ import annotations
 
 import argparse
+import re
 import sys
 
-from cpu import CPU, DEFAULT_STEP_LIMIT, ExecutionResult, TraceEntry
-from memory import Memory
+from cpu import CPU, DEFAULT_STEP_LIMIT, ExecutionResult
+from memory import Memory, ProgramLoadError, changed_cells
+
+_START_PC_RE = re.compile(r"[0-9a-fA-F]{1,2}")
+
+__all__ = [
+    "Memory",
+    "ProgramLoadError",
+    "changed_cells",
+    "CPU",
+    "DEFAULT_STEP_LIMIT",
+    "ExecutionResult",
+    "parse_start_pc",
+    "format_result",
+    "run_program_text",
+    "run_program_file",
+    "main",
+]
 
 
-def _format_trace_entry(entry: TraceEntry) -> str:
-    """Format a single execution trace entry."""
-    return (
-        f"Step {entry.step} | PC={entry.pc_before:02X} | "
-        f"IR={entry.ir:04X} | {entry.description} | PC->{entry.pc_after:02X}"
-    )
-
-
-def _format_memory_dump(memory_cells: list[int], full_memory: bool) -> str:
-    """Render a 256-byte memory snapshot using ``Memory.dump``."""
-    mem = Memory()
-    mem.load_bytes(memory_cells)
-    return mem.dump(only_nonzero=not full_memory)
+def parse_start_pc(value: str) -> int:
+    """Parse and validate a hex starting PC address in ``00``..``FF``."""
+    cleaned = value.strip()
+    if not _START_PC_RE.fullmatch(cleaned):
+        raise ValueError(
+            f"invalid --start address {value!r} (expected 1 or 2 hex digits in 00..FF)"
+        )
+    return int(cleaned, 16)
 
 
 def format_result(
     result: ExecutionResult,
-    include_trace: bool = True,
-    full_memory: bool = False,
+    include_trace: bool = False,
 ) -> str:
-    """Format an ``ExecutionResult`` into structured OUTPUT, TRACE, and FINAL STATE sections."""
+    """Format an ``ExecutionResult`` into OUTPUT, optional TRACE, and FINAL STATE sections."""
     sections: list[str] = []
 
-    # OUTPUT section
-    output_lines: list[str] = ["=== OUTPUT ==="]
-    if result.status != "HALT":
-        output_lines.append(f"[STATUS: {result.status}]")
+    # 1. OUTPUT section
+    output_lines: list[str] = ["OUTPUT:"]
     if result.outputs:
         output_lines.extend(str(line) for line in result.outputs)
     else:
         output_lines.append("(none)")
     sections.append("\n".join(output_lines))
 
-    # TRACE section
+    # 2. TRACE section (only when requested via --trace)
     if include_trace:
-        trace_lines: list[str] = ["=== TRACE ==="]
+        trace_lines: list[str] = ["TRACE:"]
         if result.trace:
             for entry in result.trace:
-                trace_lines.append(_format_trace_entry(entry))
+                trace_lines.append(
+                    f"Step {entry.step:4d} | PC={entry.pc_before:02X} | "
+                    f"IR={entry.ir:04X} | {entry.disasm:<22s} | {entry.changes}"
+                )
         else:
             trace_lines.append("(none)")
-        if result.status != "HALT":
-            trace_lines.append(f"Status: {result.status}")
         sections.append("\n".join(trace_lines))
 
-    # FINAL STATE section
+    # 3. FINAL STATE section
     state_lines: list[str] = [
-        "=== FINAL STATE ===",
-        f"Status: {result.status}",
-        f"Steps:  {result.steps}",
-        f"PC:     {result.final_pc:02X}",
-        f"IR:     {result.final_ir:04X}",
+        "FINAL STATE:",
+        f"Status: {result.status} at PC={result.stop_pc:02X}",
         "Registers:",
     ]
     regs = result.final_registers
@@ -71,9 +78,13 @@ def format_result(
         )
         state_lines.append(f"  {row}")
 
-    mem_label = "Memory (full):" if full_memory else "Memory (non-zero):"
-    state_lines.append(mem_label)
-    state_lines.append(_format_memory_dump(result.final_memory, full_memory=full_memory))
+    state_lines.append("Changed Memory:")
+    if result.changed_memory:
+        for addr, val in result.changed_memory:
+            state_lines.append(f"  [{addr:02X}] = {val:02X}")
+    else:
+        state_lines.append("  (none)")
+
     sections.append("\n".join(state_lines))
 
     return "\n\n".join(sections)
@@ -81,57 +92,55 @@ def format_result(
 
 def run_program_text(
     text: str,
+    start_pc: int = 0,
     step_limit: int = DEFAULT_STEP_LIMIT,
 ) -> ExecutionResult:
-    """Load hex program text into fresh memory and execute it on a Vole CPU."""
+    """Load program text into fresh memory and execute it on a Vole CPU."""
     memory = Memory()
     memory.load_program_text(text)
-    cpu = CPU(memory, step_limit=step_limit)
+    cpu = CPU(memory, start_pc=start_pc, step_limit=step_limit)
     return cpu.run()
 
 
 def run_program_file(
     path: str,
+    start_pc: int = 0,
     step_limit: int = DEFAULT_STEP_LIMIT,
 ) -> ExecutionResult:
-    """Load a hex program file into fresh memory and execute it on a Vole CPU."""
+    """Load a program file into fresh memory and execute it on a Vole CPU."""
     memory = Memory()
     memory.load_program_file(path)
-    cpu = CPU(memory, step_limit=step_limit)
+    cpu = CPU(memory, start_pc=start_pc, step_limit=step_limit)
     return cpu.run()
 
 
 def _build_parser() -> argparse.ArgumentParser:
     """Build the command-line argument parser."""
     parser = argparse.ArgumentParser(
-        prog="vole",
-        description="Run a Brookshear Vole machine hex program.",
+        prog="vole.py",
+        description="Run a COE101 Brookshear Vole machine program.",
     )
     parser.add_argument(
         "program",
-        nargs="?",
-        help="Path to a Vole hex program file, or '-' to read from stdin.",
+        help="Path to a Vole program file (ADDRESS: VALUE per line).",
     )
     parser.add_argument(
-        "--stdin",
+        "--trace",
         action="store_true",
-        help="Read the Vole hex program from standard input.",
+        default=False,
+        help="Include step-by-step execution trace in output.",
+    )
+    parser.add_argument(
+        "--start",
+        default="00",
+        metavar="XY",
+        help="Starting PC address in hex (00..FF, default: 00).",
     )
     parser.add_argument(
         "--step-limit",
         type=int,
         default=DEFAULT_STEP_LIMIT,
-        help=f"Maximum instruction steps before aborting (default: {DEFAULT_STEP_LIMIT}).",
-    )
-    parser.add_argument(
-        "--no-trace",
-        action="store_true",
-        help="Omit the step-by-step execution trace from output.",
-    )
-    parser.add_argument(
-        "--full-memory",
-        action="store_true",
-        help="Display the full 16x16 memory dump instead of only non-zero cells.",
+        help=f"Maximum instruction steps before stopping (default: {DEFAULT_STEP_LIMIT}).",
     )
     return parser
 
@@ -141,33 +150,31 @@ def main(argv: list[str] | None = None) -> int:
     parser = _build_parser()
     args = parser.parse_args(argv)
 
-    if args.step_limit <= 0:
-        parser.error("--step-limit must be a positive integer")
-
-    read_stdin = args.stdin or args.program == "-"
-    if args.stdin and args.program not in (None, "-"):
-        parser.error("cannot specify both a program file and --stdin")
-    if not read_stdin and args.program is None:
-        parser.error("provide a program file, '-', or --stdin")
-
     try:
-        if read_stdin:
-            program_text = sys.stdin.read()
-            result = run_program_text(program_text, step_limit=args.step_limit)
-        else:
-            result = run_program_file(args.program, step_limit=args.step_limit)
-    except (OSError, ValueError) as exc:
+        start_pc = parse_start_pc(args.start)
+    except ValueError as exc:
         print(f"Error: {exc}", file=sys.stderr)
         return 1
 
-    print(
-        format_result(
-            result,
-            include_trace=not args.no_trace,
-            full_memory=args.full_memory,
+    if args.step_limit <= 0:
+        print("Error: --step-limit must be a positive integer", file=sys.stderr)
+        return 1
+
+    try:
+        result = run_program_file(
+            args.program,
+            start_pc=start_pc,
+            step_limit=args.step_limit,
         )
-    )
-    return 0 if result.status == "HALT" else 1
+    except ProgramLoadError as exc:
+        print(f"Error loading program:\n{exc}", file=sys.stderr)
+        return 1
+    except OSError as exc:
+        print(f"Error reading file {args.program!r}: {exc}", file=sys.stderr)
+        return 1
+
+    print(format_result(result, include_trace=args.trace))
+    return 0
 
 
 if __name__ == "__main__":

@@ -1,79 +1,56 @@
 # Katkı Kaydı (Contribution Log)
 
+**Ders:** COE101 — Bilgisayar Mühendisliğine Giriş  
 **Proje:** Vole Makinesi Simülatörü (Brookshear Ek C)  
 **Depo (Repo) Bağlantısı:** `[GIT REPO URL EKLENECEK]`  
 **Dönem:** `[DÖNEM / YIL]`
 
-> **Kullanım Notu:** Her takım üyesi yaptığı kod, test ve dokümantasyon güncellemelerini ilgili Git commit özeti (kısa SHA) ile bu tabloya işlemelidir. Bu belge hem teslim paketi hem de sözlü değerlendirme (yoklama) için referans niteliğindedir.
+> **Kullanım Notu:** Her takım üyesi yaptığı kod, test ve dokümantasyon güncellemelerini ilgili Git commit özeti (kısa SHA) ile bu tabloya işlemelidir. Bu belge hem teslim paketi hem de sözlü değerlendirme (oral check) için referans niteliğindedir.
 
 ---
 
 ## 1. Takım Üyeleri ve Görev Dağılımı Tablosu
 
-| Kod | Ad Soyad | Öğrenci No | Git Kullanıcı Adı | Birincil Sorumluluk Alanı | Sorumlu Olduğu Dosyalar | Tahmini Katkı (%) |
+| Rol | Ad Soyad | Öğrenci No | Git Kullanıcı Adı | Birincil Sorumluluk Alanı | Sorumlu Olduğu Dosyalar | Tahmini Katkı (%) |
 | :---: | :--- | :--- | :--- | :--- | :--- | :---: |
-| **A Kişisi** | `[AD SOYAD]` | `[ÖĞRENCİ NO]` | `@[git-a]` | Bellek modeli, CLI & `.vole` yükleyici, örnek programlar | `memory.py`, `vole.py`, `programs/*.vole`, `README.md` | `%33.3` |
-| **B Kişisi** | `[AD SOYAD]` | `[ÖĞRENCİ NO]` | `@[git-b]` | CPU çekirdeği, Fetch–Decode–Execute, standart & D/E/F opcode'lar, CPU testleri | `cpu.py`, `tests/test_cpu.py`, `tests/test_programs.py` | `%33.3` |
-| **C Kişisi** | `[AD SOYAD]` | `[ÖĞRENCİ NO]` | `@[git-c]` | 8-bit Excess-4 float8 aritmetik, float8 testleri, rapor/sunum/DIR belgeleri | `float8.py`, `tests/test_float8.py`, `docs/*.md` | `%33.3` |
+| **Rol A** | `[AD SOYAD]` | `[ÖĞRENCİ NO]` | `@[git-a]` | 256 bayt RAM, katı `ADDRESS: VALUE` yükleyici, CLI (`--trace`, `--start`, `--step-limit`), değişen bellek takibi, Rol A testleri | `memory.py`, `vole.py`, `tests/programs/test_a*.txt`, `README.md` | `%33.3` |
+| **Rol B** | `[AD SOYAD]` | `[ÖĞRENCİ NO]` | `@[git-b]` | CPU çekirdeği, Fetch–Decode–Execute, disassembler, `1`–`F` opcode'lar, `5RST` overflow izi, 1000 adım sınırı, test çalıştırıcı | `cpu.py`, `tests/test_vole.py`, `tests/run_tests.py`, `tests/programs/test_b*.txt` | `%33.3` |
+| **Rol C** | `[AD SOYAD]` | `[ÖĞRENCİ NO]` | `@[git-c]` | Saf bit/tam sayı 8-bit Excess-4 float8 aritmetiği, float8 birim/program testleri, rapor/video/DIR belgeleri | `float8.py`, `tests/test_float8.py`, `tests/programs/test_c*.txt`, `docs/*.md` | `%33.3` |
 
 ---
 
 ## 2. Tarihli Katkı Günlüğü (Git Commit Referanslı)
 
-Aşağıdaki satırlar örnek şablon olarak verilmiştir; gerçek çalışma tarihleri ve `git log --oneline` çıktısındaki commit SHA kodlarıyla güncelleyiniz.
+Aşağıdaki satırlar örnek şablon olarak verilmiştir; gerçek çalışma tarihleri ve `git log` çıktısındaki commit SHA kodlarıyla güncelleyiniz.
 
 | Tarih | Üye | Commit SHA | Değiştirilen Dosyalar | Yapılan İş / Kısa Açıklama |
 | :--- | :---: | :---: | :--- | :--- |
-| `[GG.AA.YYYY]` | **A Kişisi** | `[a1b2c3d]` | `memory.py`, `README.md` | 256 baytlık bellek sınıfı, adres/değer doğrulama ve hex döküm fonksiyonu eklendi. |
-| `[GG.AA.YYYY]` | **B Kişisi** | `[d4e5f6a]` | `cpu.py` | `R0`–`RF`, `PC`, `IR` yapısı ve Fetch–Decode–Execute döngüsü (`1`–`C` opcode'ları) yazıldı. |
-| `[GG.AA.YYYY]` | **C Kişisi** | `[7890abc]` | `float8.py` | Excess-4 8-bit float çözme/kodlama ve `Fraction` tabanlı toplama fonksiyonu uygulandı. |
-| `[GG.AA.YYYY]` | **A Kişisi** | `[def1234]` | `vole.py`, `programs/` | `.vole` dosya ayrıştırıcısı, CLI çalıştırıcı ve `01_add.vole` ile temel örnek programlar eklendi. |
-| `[GG.AA.YYYY]` | **B Kişisi** | `[5678ef0]` | `cpu.py`, `tests/` | PC wrap-around, 1000 adım sınırı ve `INVALID INSTRUCTION` kontrolleri ile testleri eklendi. |
-| `[GG.AA.YYYY]` | **C Kişisi** | `[90ab123]` | `tests/`, `docs/rapor_taslak.md` | Elle hesaplanmış doğrulama testleri ve proje teslim raporu taslağı hazırlandı. |
-| `[GG.AA.YYYY]` | **A, B, C** | `[cdef456]` | `cpu.py`, `programs/`, `tests/` | Ders PDF'indeki `D`, `E`, `F` genişletilmiş komutları eklendi ve tüm testler doğrulandı. |
-| `[GG.AA.YYYY]` | **A, B, C** | `[1122334]` | `docs/*`, `README.md` | Rapor, katkı kaydı, DIR formları son hâline getirildi ve demo videosu çekildi. |
+| `[GG.AA.YYYY]` | **Rol A** | `[sha]` | `memory.py`, `README.md` | 256 bayt bellek, `changed_cells()`, katı `ADDRESS: VALUE ; comment` çok satırlı yükleyici (`ProgramLoadError`) yazıldı. |
+| `[GG.AA.YYYY]` | **Rol B** | `[sha]` | `cpu.py` | `R0`–`RF`, `PC`, `IR`, `disassemble()`, `1`–`F` opcode'ları (`DR0S`, `ER0S`, `FR0X` dâhil), `Cxxx` HALT ve 1000 adım sınırı uygulandı. |
+| `[GG.AA.YYYY]` | **Rol C** | `[sha]` | `float8.py`, `tests/test_float8.py` | Saf bit ve tam sayı işlemlerle Excess-4 float8 (`decode`, `encode`, `add`, truncation, `FLOAT OVERFLOW`, underflow) yazıldı ve test edildi. |
+| `[GG.AA.YYYY]` | **Rol A** | `[sha]` | `vole.py`, `tests/programs/test_a*.txt` | `--trace`, `--start XY`, `--step-limit` CLI arayüzü, `OUTPUT`/`TRACE`/`FINAL STATE` formatı ve dolaylı/self-modifying testleri eklendi. |
+| `[GG.AA.YYYY]` | **Rol B** | `[sha]` | `tests/test_vole.py`, `tests/run_tests.py`, `tests/programs/test_b*.txt` | 11 program testi + 31 birim testini çalıştıran `run_tests.py`, döngü/taşma/bit/wrap-around ve hata testleri tamamlandı. |
+| `[GG.AA.YYYY]` | **Rol C** | `[sha]` | `tests/programs/test_c*.txt`, `docs/*.md` | Float8 program testleri, teslim raporu, ≤8 dk video senaryosu ve İSTÜN DIR + sözlü/paper trace rehberi hazırlandı. |
 
-> **İpucu:** Teslim öncesinde gerçek commit geçmişinizi hızlıca listelemek için terminalde şu komutu çalıştırabilirsiniz:
+> **İpucu:** Teslim öncesinde gerçek commit geçmişinizi tabloya aktarmak için:
 > ```bash
 > git log --date=short --pretty=format:"| %ad | %an | \`%h\` | %s |"
 > ```
 
 ---
 
-## 3. Bireysel Sorumluluk Özeti (Sözlü Yoklama Hazırlığı)
+## 3. Bireysel Sorumluluk Özeti (Sözlü Kontrol Hazırlığı)
 
-Sözlü değerlendirmede her üyenin, kendi yazdığı kodun satır satır mantığını açıklayabilmesi ve diğer modüllerle arayüzünü (interface) bilmesi beklenir:
-
-### A Kişisi — Bellek, CLI ve Program Yükleyici
-- **Sahip Olduğu Kod:** `memory.py`, `vole.py`, `programs/*.vole`
-- **Anlatabileceği Konular:**
-  - 256 baytlık bellek dizisinin nasıl temsil edildiği ve 8-bit (`0x00`–`0xFF`) sınır kontrolleri.
-  - `.vole` program dosyalarının satır bazında nasıl ayrıştırıldığı (yorum satırları, boşluklar, adres/hex doğrulama).
-  - Çalışma sonunda kaydedici ve bellek dökümünün kullanıcıya nasıl sunulduğu.
-  - Örnek `.vole` programlarının makine dili akışı.
-
-### B Kişisi — CPU Çekirdeği ve Komut Yürütme
-- **Sahip Olduğu Kod:** `cpu.py`, CPU birim ve entegrasyon testleri
-- **Anlatabileceği Konular:**
-  - Fetch–Decode–Execute döngüsünün sırası ve `PC`'nin neden Fetch aşamasında `(PC + 2) & 0xFF` olarak güncellendiği.
-  - 16-bitlik `IR` komutundan `opcode`, `R`, `S`, `T`, `XY` alanlarının bit kaydırma ve maskeleme ile ayrıştırılması.
-  - `5RST` ikiye tümleyen toplama, `AR0X` sağa dairesel döndürme, `BRXY` koşullu atlama ve `D`/`E`/`F` komutlarının yürütülmesi.
-  - 1000 adım sınırının ve `INVALID INSTRUCTION` hata mekanizmasının nasıl tetiklendiği.
-
-### C Kişisi — 8-Bit Float Aritmetiği ve Doğrulama/Dokümantasyon
-- **Sahip Olduğu Kod:** `float8.py`, float8 birim testleri, `docs/` belgeleri
-- **Anlatabileceği Konular:**
-  - Brookshear 8-bit Excess-4 biçiminin bit yerleşimi (`S EEE MMMM`) ve gerçek sayıya dönüşüm formülü.
-  - Ara toplama aşamasında neden `fractions.Fraction` kullanıldığı ve normalize etme/kodlama adımları.
-  - Sıfır temsili (`0x00`), negatif sonuçlar, alt taşma (underflow) ve üst taşma (overflow) sınır durumları.
-  - Rapor tablosundaki elle hesaplanmış test örneklerinin adım adım sağlaması.
+- **Rol A (`memory.py`, `vole.py`):** 256 baytlık paylaşımlı bellek, atomik çok satırlı `ADDRESS: VALUE` ayrıştırma, `changed_cells()` snapshot farkı, CLI argümanları (`--trace`, `--start`, `--step-limit`), dolaylı bellek (`D`/`E`) ve kendi kendini değiştiren kod testleri.
+- **Rol B (`cpu.py`, `tests/test_vole.py`, `tests/run_tests.py`):** Fetch–Decode–Execute ve `(PC + 2) & 0xFF` wrap-around, `disassemble()`, `5RST` işaretli taşmanın durmadan izlenmesi, `Cxxx` HALT, `0xxx` / sabit-`0` `INVALID INSTRUCTION`, `1000` adım sınırı ve otomatik test paketi.
+- **Rol C (`float8.py`, `tests/test_float8.py`, `docs/`):** `S EEE MMMM` bit çözme, ortak en küçük üsse `<<` ile hizalama, işaretli tam sayı toplama, `.bit_length()` ile normalizasyon ve kesme (truncation), `exp > 3` `FLOAT OVERFLOW` / `exp < -4` `0x00` ve `FR03` çıktı biçimlendirmesi.
 
 ---
 
 ## 4. Takım Onayı
 
-Aşağıda imzası/onayı bulunan takım üyeleri, yukarıdaki görev dağılımının ve katkı kaydının gerçeği yansıttığını beyan eder:
+Aşağıda imzası bulunan takım üyeleri, yukarıdaki görev dağılımının ve katkı kaydının gerçeği yansıttığını beyan eder:
 
-- **A Kişisi (`[AD SOYAD]`):** `[ONAY / İMZA]` — Tarih: `[GG.AA.YYYY]`
-- **B Kişisi (`[AD SOYAD]`):** `[ONAY / İMZA]` — Tarih: `[GG.AA.YYYY]`
-- **C Kişisi (`[AD SOYAD]`):** `[ONAY / İMZA]` — Tarih: `[GG.AA.YYYY]`
+- **Rol A (`[AD SOYAD]`):** `[İMZA]` — Tarih: `[GG.AA.YYYY]`
+- **Rol B (`[AD SOYAD]`):** `[İMZA]` — Tarih: `[GG.AA.YYYY]`
+- **Rol C (`[AD SOYAD]`):** `[İMZA]` — Tarih: `[GG.AA.YYYY]`

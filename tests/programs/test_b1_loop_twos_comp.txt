@@ -1,0 +1,15 @@
+; Role B Test 1: Loop sum 1..5 = 15 (0x0F) and signed 8-bit overflow
+00: 2005 ; R0 <- 05 (limit)
+02: 2100 ; R1 <- 00 (counter)
+04: 2200 ; R2 <- 00 (sum)
+06: 2301 ; R3 <- 01 (increment)
+08: B110 ; if R1 == R0 jump to 10
+0A: 5113 ; R1 <- R1 + 1
+0C: 5221 ; R2 <- R2 + R1
+0E: B008 ; jump to 08
+10: 32F0 ; [F0] <- R2 (0F)
+12: F201 ; print 15
+14: 247F ; R4 <- 7F (+127)
+16: 5543 ; R5 <- 7F + 01 = 80 (-128, OVERFLOW in trace)
+18: F501 ; print -128
+1A: C000 ; HALT

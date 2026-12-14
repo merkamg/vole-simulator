@@ -1,0 +1,17 @@
+; Role C Test 1: Float8 addition, truncation, cancellation, underflow, mode 3 output
+00: 215C ; R1 <- 5C (1.5)
+02: 225A ; R2 <- 5A (1.25)
+04: 6312 ; R3 <- 6B (2.75)
+06: F303 ; print 2.75
+08: 246A ; R4 <- 6A (2.5)
+0A: 2528 ; R5 <- 28 (0.125)
+0C: 6645 ; R6 <- 6A (2.625 truncates to 2.5)
+0E: F603 ; print 2.5
+10: 27EA ; R7 <- EA (-2.5)
+12: 6847 ; R8 <- 00 (0)
+14: F803 ; print 0
+16: 2909 ; R9 <- 09 (9/256)
+18: 2A88 ; RA <- 88 (-8/256)
+1A: 6B9A ; RB <- 00 (exp=-7 < -4 -> underflow to 0)
+1C: FB03 ; print 0
+1E: C000 ; HALT

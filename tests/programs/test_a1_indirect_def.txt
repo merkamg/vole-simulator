@@ -1,0 +1,12 @@
+; Role A Test 1: Indirect LOAD (D), Indirect STORE (E), OUTPUT modes 0/1/2
+00: 2190 ; R1 <- 90 (source address)
+02: 2291 ; R2 <- 91 (destination address)
+04: D301 ; R3 <- [R1] = [90] = 41
+06: E302 ; [R2] <- R3 -> [91] = 41
+08: F300 ; print R3 as hex -> 41
+0A: F301 ; print R3 as signed decimal -> 65
+0C: F302 ; print R3 as ASCII -> A
+0E: 24FE ; R4 <- FE (-2 signed)
+10: F401 ; print R4 as signed decimal -> -2
+12: C000 ; HALT
+90: 41   ; data byte ('A')

@@ -1,0 +1,4 @@
+; Error Test: Op-code 0 triggers INVALID INSTRUCTION at PC=02
+00: 2105 ; R1 <- 05
+02: 0000 ; invalid op-code 0
+04: C000 ; never reached

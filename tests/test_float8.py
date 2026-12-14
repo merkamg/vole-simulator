@@ -1,195 +1,279 @@
-"""Unit tests for Brookshear 8-bit floating-point arithmetic (float8.py)."""
+"""Unit tests for Brookshear Section 1.7 8-bit floating-point arithmetic (float8.py)."""
 
-from fractions import Fraction
+from __future__ import annotations
+
+import ast
+import inspect
 import unittest
+from unittest.mock import patch
 
+import float8
 from float8 import (
-    byte_to_float,
-    byte_to_fraction,
+    FloatOverflowError,
+    decode_float8,
+    encode_float8,
     float8_add,
-    float_to_byte,
-    format_float8,
-    fraction_to_byte,
+    float8_to_float,
+    format_float8_value,
 )
 
 
-class TestFloat8Conversion(unittest.TestCase):
-    """Test Brookshear textbook examples and edge cases for float8 encoding/decoding."""
+class TestFloat8DecodeEncode(unittest.TestCase):
+    """Test bit-level decode, normalize/truncate encode, and display helpers."""
 
-    def test_textbook_examples_decode(self) -> None:
-        # 0x6B = 0110 1011 -> +1 * (11/16) * 2^(6-4) = 2.75
-        self.assertEqual(byte_to_fraction(0x6B), Fraction(11, 4))
-        self.assertEqual(byte_to_float(0x6B), 2.75)
+    def test_textbook_examples(self) -> None:
+        # 0x6B = 0 110 1011 -> +1 * (11/16) * 2^(6-4) = 2.75
+        self.assertEqual(decode_float8(0x6B), (0, 2, 0b1011))
+        self.assertEqual(encode_float8(0, 2, 0b1011), 0x6B)
+        self.assertEqual(float8_to_float(0x6B), 2.75)
+        self.assertEqual(format_float8_value(0x6B), "2.75")
 
-        # 0xBC = 1011 1100 -> -1 * (12/16) * 2^(3-4) = -0.375
-        self.assertEqual(byte_to_fraction(0xBC), Fraction(-3, 8))
-        self.assertEqual(byte_to_float(0xBC), -0.375)
+        # 0xBC = 1 011 1100 -> -1 * (12/16) * 2^(3-4) = -0.375
+        self.assertEqual(decode_float8(0xBC), (1, -1, 0b1100))
+        self.assertEqual(encode_float8(1, -1, 0b1100), 0xBC)
+        self.assertEqual(float8_to_float(0xBC), -0.375)
+        self.assertEqual(format_float8_value(0xBC), "-0.375")
 
-        # 0x59 = 0101 1001 -> +1 * (9/16) * 2^(5-4) = 1.125 (1 1/8)
-        self.assertEqual(byte_to_fraction(0x59), Fraction(9, 8))
-        self.assertEqual(byte_to_float(0x59), 1.125)
+        # 0x59 = 0 101 1001 -> +1 * (9/16) * 2^(5-4) = 1.125
+        self.assertEqual(decode_float8(0x59), (0, 1, 0b1001))
+        self.assertEqual(encode_float8(0, 1, 0b1001), 0x59)
+        self.assertEqual(float8_to_float(0x59), 1.125)
+        self.assertEqual(format_float8_value(0x59), "1.125")
 
-    def test_textbook_examples_encode_and_truncation(self) -> None:
-        # 2.75 -> 0x6B
-        self.assertEqual(fraction_to_byte(Fraction(11, 4)), 0x6B)
-        self.assertEqual(float_to_byte(2.75), 0x6B)
+        # 0x6A = 0 110 1010 -> 2.5
+        self.assertEqual(decode_float8(0x6A), (0, 2, 0b1010))
+        self.assertEqual(float8_to_float(0x6A), 2.5)
+        self.assertEqual(format_float8_value(0x6A), "2.5")
 
-        # -0.375 -> 0xBC
-        self.assertEqual(fraction_to_byte(Fraction(-3, 8)), 0xBC)
-        self.assertEqual(float_to_byte(-0.375), 0xBC)
+    def test_zero_representations(self) -> None:
+        for zero_byte in (0x00, 0x10, 0x40, 0x70, 0x80, 0xC0, 0xF0):
+            _, _, mant = decode_float8(zero_byte)
+            self.assertEqual(mant, 0)
+            self.assertEqual(float8_to_float(zero_byte), 0.0)
+            self.assertEqual(format_float8_value(zero_byte), "0")
 
-        # 1.125 (1 1/8) -> 0x59 (01011001)
-        self.assertEqual(fraction_to_byte(Fraction(9, 8)), 0x59)
-        self.assertEqual(float_to_byte(1.125), 0x59)
+        self.assertEqual(encode_float8(0, 0, 0), 0x00)
+        self.assertEqual(encode_float8(1, 3, 0), 0x00)
+        self.assertEqual(encode_float8(1, -4, 0), 0x00)
 
-        # 2.625 (2 5/8) truncates to 2.5 -> 0x6A
-        self.assertEqual(fraction_to_byte(Fraction(21, 8)), 0x6A)
-        self.assertEqual(float_to_byte(2.625), 0x6A)
-        self.assertEqual(byte_to_float(0x6A), 2.5)
+    def test_extremes_and_byte_masking(self) -> None:
+        # Max positive and negative: +/- 7.5
+        self.assertEqual(decode_float8(0x7F), (0, 3, 0x0F))
+        self.assertEqual(float8_to_float(0x7F), 7.5)
+        self.assertEqual(format_float8_value(0x7F), "7.5")
 
+        self.assertEqual(decode_float8(0xFF), (1, 3, 0x0F))
+        self.assertEqual(float8_to_float(0xFF), -7.5)
+        self.assertEqual(format_float8_value(0xFF), "-7.5")
+
+        # Minimum normalized magnitude: 0x08 = 0.03125, 0x88 = -0.03125
+        self.assertEqual(decode_float8(0x08), (0, -4, 0x08))
+        self.assertEqual(float8_to_float(0x08), 0.03125)
+        self.assertEqual(format_float8_value(0x08), "0.03125")
+
+        self.assertEqual(decode_float8(0x88), (1, -4, 0x08))
+        self.assertEqual(float8_to_float(0x88), -0.03125)
+        self.assertEqual(format_float8_value(0x88), "-0.03125")
+
+        # Exact formatting for 7-sig-fig normalized byte 0x09 = 9/256 = 0.03515625
+        self.assertEqual(format_float8_value(0x09), "0.03515625")
+
+        # Masking values outside 0..255
+        self.assertEqual(decode_float8(0x16B), (0, 2, 0b1011))
+        self.assertEqual(decode_float8(-1), (1, 3, 0x0F))
+
+    def test_encode_normalization_truncation_overflow_underflow(self) -> None:
+        # Right shift + truncation (never rounds): 0b10101 (21) with exp=1 -> mant=0b1010, exp=2 -> 0x6A
+        self.assertEqual(encode_float8(0, 1, 0b10101), 0x6A)
+        # All 1s truncated, not rounded up: 0b11111 (31) with exp=2 -> mant=0b1111, exp=3 -> 0x7F
+        self.assertEqual(encode_float8(0, 2, 0b11111), 0x7F)
         # Negative truncation toward zero: -2.625 -> -2.5 (0xEA)
-        self.assertEqual(float_to_byte(-2.625), 0xEA)
-        self.assertEqual(byte_to_float(0xEA), -2.5)
+        self.assertEqual(encode_float8(1, 1, 0b10101), 0xEA)
 
-    def test_zeros_extremes_and_min_normalized(self) -> None:
-        # Positive and negative zero
-        self.assertEqual(byte_to_fraction(0x00), Fraction(0))
-        self.assertEqual(byte_to_float(0x00), 0.0)
-        self.assertEqual(byte_to_fraction(0x80), Fraction(0))
-        self.assertEqual(byte_to_float(0x80), 0.0)
-        self.assertEqual(fraction_to_byte(Fraction(0)), 0x00)
-        self.assertEqual(float_to_byte(0.0), 0x00)
-        self.assertEqual(float_to_byte(-0.0), 0x00)
+        # Left shift normalization: 0b0010 with exp=0 -> mant=0b1000, exp=-2 -> 0x28 (0.125)
+        self.assertEqual(encode_float8(0, 0, 0b0010), 0x28)
+        self.assertEqual(float8_to_float(0x28), 0.125)
 
-        # Max positive and max negative
-        self.assertEqual(byte_to_fraction(0x7F), Fraction(15, 2))
-        self.assertEqual(byte_to_float(0x7F), 7.5)
-        self.assertEqual(float_to_byte(7.5), 0x7F)
+        # Underflow below exp = -4 returns 0x00
+        self.assertEqual(encode_float8(0, -4, 0b0111), 0x00)
+        self.assertEqual(encode_float8(1, -4, 0b0001), 0x00)
+        self.assertEqual(encode_float8(0, -5, 0b1000), 0x00)
 
-        self.assertEqual(byte_to_fraction(0xFF), Fraction(-15, 2))
-        self.assertEqual(byte_to_float(0xFF), -7.5)
-        self.assertEqual(float_to_byte(-7.5), 0xFF)
+        # Overflow above exp = 3 raises FloatOverflowError("FLOAT OVERFLOW")
+        with self.assertRaises(FloatOverflowError) as ctx_pos:
+            encode_float8(0, 4, 0b1000)
+        self.assertEqual(str(ctx_pos.exception), "FLOAT OVERFLOW")
 
-        # Min positive normalized: 0x08 = 1/32 = 0.03125
-        self.assertEqual(byte_to_fraction(0x08), Fraction(1, 32))
-        self.assertEqual(byte_to_float(0x08), 0.03125)
-        self.assertEqual(fraction_to_byte(Fraction(1, 32)), 0x08)
+        with self.assertRaises(FloatOverflowError) as ctx_neg:
+            encode_float8(1, 3, 0b10000)
+        self.assertEqual(str(ctx_neg.exception), "FLOAT OVERFLOW")
 
-    def test_subnormal_underflow_and_overflow(self) -> None:
-        # Subnormal values (e == 0, 1 <= m <= 7): m / 256
-        for m in range(1, 8):
-            pos = m
-            neg = 0x80 | m
-            self.assertEqual(byte_to_fraction(pos), Fraction(m, 256))
-            self.assertEqual(fraction_to_byte(Fraction(m, 256)), pos)
-            self.assertEqual(byte_to_fraction(neg), Fraction(-m, 256))
-            self.assertEqual(fraction_to_byte(Fraction(-m, 256)), neg)
+        # Negative mantissa rejected
+        with self.assertRaises(ValueError):
+            encode_float8(0, 0, -1)
 
-        # Subnormal truncation toward zero
-        self.assertEqual(fraction_to_byte(Fraction(3, 512)), 0x01)
-        self.assertEqual(fraction_to_byte(Fraction(-3, 512)), 0x81)
-
-        # Underflow to zero (magnitude < 1/256)
-        self.assertEqual(fraction_to_byte(Fraction(1, 512)), 0x00)
-        self.assertEqual(fraction_to_byte(Fraction(-1, 512)), 0x00)
-
-        # Overflow clamping (e > 7)
-        self.assertEqual(fraction_to_byte(Fraction(8, 1)), 0x7F)
-        self.assertEqual(fraction_to_byte(Fraction(100, 1)), 0x7F)
-        self.assertEqual(fraction_to_byte(Fraction(-8, 1)), 0xFF)
-        self.assertEqual(fraction_to_byte(Fraction(-100, 1)), 0xFF)
-
-    def test_byte_masking(self) -> None:
-        # Upper bits beyond 8 bits should be masked out
-        self.assertEqual(byte_to_fraction(0x16B), Fraction(11, 4))
-        self.assertEqual(byte_to_fraction(-1), Fraction(-15, 2))  # -1 & 0xFF == 0xFF
-
-    def test_roundtrip_all_normalized_and_subnormal_bytes(self) -> None:
-        # Every canonical byte (mantissa MSB=1 for e>0, or e==0 with m>0, plus 0x00) roundtrips
-        for b in range(256):
-            e = (b >> 4) & 0x07
-            m = b & 0x0F
-            is_canonical = (b == 0x00) or (e == 0 and m > 0) or (e > 0 and m >= 8)
-            if is_canonical:
-                self.assertEqual(
-                    fraction_to_byte(byte_to_fraction(b)),
-                    b,
-                    f"Canonical byte 0x{b:02X} failed roundtrip",
-                )
-
-    def test_format_float8(self) -> None:
-        formatted = format_float8(0x6B)
-        self.assertIn("0 110 1011", formatted)
-        self.assertIn("+2", formatted)
-        self.assertIn("6", formatted)
-        self.assertIn("2.75", formatted)
-
-        formatted_neg = format_float8(0xBC)
-        self.assertIn("1 011 1100", formatted_neg)
-        self.assertIn("-1", formatted_neg)
-        self.assertIn("-0.375", formatted_neg)
+    def test_roundtrip_all_normalized_bytes(self) -> None:
+        for byte in range(256):
+            sign, exp, mant = decode_float8(byte)
+            if byte == 0x00 or mant >= 8:
+                self.assertEqual(encode_float8(sign, exp, mant), byte)
 
 
 class TestFloat8Add(unittest.TestCase):
-    """Test Brookshear 8-bit floating-point addition."""
+    """Test Brookshear 8-bit floating-point addition (op-code 6)."""
 
-    def test_positive_plus_positive(self) -> None:
+    def test_textbook_positive_addition(self) -> None:
         # 1.5 (0x5C) + 1.25 (0x5A) = 2.75 (0x6B)
-        a = float_to_byte(1.5)
-        b = float_to_byte(1.25)
-        self.assertEqual(a, 0x5C)
-        self.assertEqual(b, 0x5A)
-        result = float8_add(a, b)
-        self.assertEqual(result, 0x6B)
-        self.assertEqual(byte_to_float(result), 2.75)
+        self.assertEqual(float8_to_float(0x5C), 1.5)
+        self.assertEqual(float8_to_float(0x5A), 1.25)
+        res = float8_add(0x5C, 0x5A)
+        self.assertEqual(res, 0x6B)
+        self.assertEqual(float8_to_float(res), 2.75)
 
-    def test_positive_plus_negative_cancellation(self) -> None:
-        # 2.5 (0x6A) + (-2.5) (0xEA) = 0.0 (0x00)
-        a = float_to_byte(2.5)
-        b = float_to_byte(-2.5)
-        self.assertEqual(a, 0x6A)
-        self.assertEqual(b, 0xEA)
-        self.assertEqual(float8_add(a, b), 0x00)
+    def test_truncation_not_rounding(self) -> None:
+        # 2.5 (0x6A) + 0.125 (0x28) = 2.625 -> truncates to 2.5 (0x6A)
+        self.assertEqual(float8_to_float(0x6A), 2.5)
+        self.assertEqual(float8_to_float(0x28), 0.125)
+        self.assertEqual(float8_add(0x6A, 0x28), 0x6A)
+        self.assertEqual(float8_add(0x28, 0x6A), 0x6A)
 
-    def test_negative_plus_negative(self) -> None:
-        # -1.5 + (-1.25) = -2.75 (0xEB)
-        a = float_to_byte(-1.5)
-        b = float_to_byte(-1.25)
-        result = float8_add(a, b)
-        self.assertEqual(result, 0xEB)
-        self.assertEqual(byte_to_float(result), -2.75)
+        # -2.5 (0xEA) + (-0.125) (0xA8) = -2.625 -> truncates to -2.5 (0xEA)
+        self.assertEqual(float8_add(0xEA, 0xA8), 0xEA)
 
-    def test_truncation_during_addition(self) -> None:
-        # 2.5 + 0.125 = 2.625 -> truncates to 2.5 (0x6A)
-        a = float_to_byte(2.5)
-        b = float_to_byte(0.125)
-        result = float8_add(a, b)
-        self.assertEqual(result, 0x6A)
-        self.assertEqual(byte_to_float(result), 2.5)
+    def test_cancellation_to_zero(self) -> None:
+        # 2.5 + (-2.5) = 0x00
+        self.assertEqual(float8_add(0x6A, 0xEA), 0x00)
+        # 7.5 + (-7.5) = 0x00
+        self.assertEqual(float8_add(0x7F, 0xFF), 0x00)
+        # 0.03125 + (-0.03125) = 0x00
+        self.assertEqual(float8_add(0x08, 0x88), 0x00)
+        # 0 + 0 = 0x00 (including alternate zero encodings)
+        self.assertEqual(float8_add(0x00, 0x00), 0x00)
+        self.assertEqual(float8_add(0x80, 0x70), 0x00)
 
-    def test_underflow_to_subnormal_and_zero(self) -> None:
-        # 1/32 (0x08) + (-3/128) (-0x06) = 1/128 = 2/256 -> subnormal 0x02
-        pos = fraction_to_byte(Fraction(1, 32))
-        neg = fraction_to_byte(Fraction(-3, 128))
-        res_sub = float8_add(pos, neg)
-        self.assertEqual(res_sub, 0x02)
-        self.assertEqual(byte_to_fraction(res_sub), Fraction(1, 128))
+    def test_zero_identity(self) -> None:
+        self.assertEqual(float8_add(0x00, 0x6B), 0x6B)
+        self.assertEqual(float8_add(0x6B, 0x00), 0x6B)
+        self.assertEqual(float8_add(0x80, 0xBC), 0xBC)
+        self.assertEqual(float8_add(0xBC, 0x50), 0xBC)
 
-        # 1/256 + (-1/256) = 0 -> 0x00
-        self.assertEqual(float8_add(0x01, 0x81), 0x00)
+    def test_negative_and_positive_subtraction(self) -> None:
+        # 1.5 (0x5C) + (-0.5) (0xC8) = 1.0 (0x58)
+        self.assertEqual(float8_to_float(0xC8), -0.5)
+        self.assertEqual(float8_add(0x5C, 0xC8), 0x58)
+        self.assertEqual(float8_to_float(0x58), 1.0)
 
-        # Adding smallest subnormals: 1/256 + 1/256 = 2/256 -> 0x02
-        self.assertEqual(float8_add(0x01, 0x01), 0x02)
+        # 0.5 (0x48) + (-1.5) (0xDC) = -1.0 (0xD8)
+        self.assertEqual(float8_add(0x48, 0xDC), 0xD8)
+        self.assertEqual(float8_to_float(0xD8), -1.0)
 
-    def test_overflow_clamping(self) -> None:
-        # 7.5 + 1.0 -> clamps to 7.5 (0x7F)
-        self.assertEqual(float8_add(0x7F, float_to_byte(1.0)), 0x7F)
-        # 5.0 + 5.0 = 10.0 -> clamps to 7.5 (0x7F)
-        self.assertEqual(float8_add(float_to_byte(5.0), float_to_byte(5.0)), 0x7F)
-        # -7.5 + (-1.0) -> clamps to -7.5 (0xFF)
-        self.assertEqual(float8_add(0xFF, float_to_byte(-1.0)), 0xFF)
-        # -5.0 + (-5.0) = -10.0 -> clamps to -7.5 (0xFF)
-        self.assertEqual(float8_add(float_to_byte(-5.0), float_to_byte(-5.0)), 0xFF)
+        # 2.75 (0x6B) + (-0.375) (0xBC) = 2.375 -> truncates to 2.25 (0x69)
+        res = float8_add(0x6B, 0xBC)
+        self.assertEqual(res, 0x69)
+        self.assertEqual(float8_to_float(res), 2.25)
+
+        # -2.75 (0xEB) + 0.375 (0x3C) = -2.375 -> truncates to -2.25 (0xE9)
+        res_neg = float8_add(0xEB, 0x3C)
+        self.assertEqual(res_neg, 0xE9)
+        self.assertEqual(float8_to_float(res_neg), -2.25)
+
+        # -1.5 (0xDC) + (-1.25) (0xDA) = -2.75 (0xEB)
+        self.assertEqual(float8_add(0xDC, 0xDA), 0xEB)
+
+    def test_overflow_raises_float_overflow_error(self) -> None:
+        # 4.0 (0x78) + 4.0 (0x78) = 8.0 -> exp=4 > 3 -> FLOAT OVERFLOW
+        self.assertEqual(float8_to_float(0x78), 4.0)
+        with self.assertRaises(FloatOverflowError) as ctx_pos:
+            float8_add(0x78, 0x78)
+        self.assertEqual(str(ctx_pos.exception), "FLOAT OVERFLOW")
+
+        # -4.0 (0xF8) + (-4.0) (0xF8) = -8.0 -> exp=4 > 3 -> FLOAT OVERFLOW
+        self.assertEqual(float8_to_float(0xF8), -4.0)
+        with self.assertRaises(FloatOverflowError) as ctx_neg:
+            float8_add(0xF8, 0xF8)
+        self.assertEqual(str(ctx_neg.exception), "FLOAT OVERFLOW")
+
+        # 7.5 (0x7F) + 0.5 (0x48) = 8.0 -> FLOAT OVERFLOW
+        with self.assertRaises(FloatOverflowError):
+            float8_add(0x7F, 0x48)
+
+        # -7.5 (0xFF) + (-0.5) (0xC8) = -8.0 -> FLOAT OVERFLOW
+        with self.assertRaises(FloatOverflowError):
+            float8_add(0xFF, 0xC8)
+
+        # Non-overflow boundary: 7.5 (0x7F) + 0.25 (0x38) = 7.75 -> truncates to 7.5 (0x7F)
+        self.assertEqual(float8_add(0x7F, 0x38), 0x7F)
+
+    def test_underflow_below_min_exponent_returns_zero(self) -> None:
+        # 9/256 (0x09) + (-8/256) (0x88) = 1/256 -> normalized exp = -7 < -4 -> 0x00
+        self.assertEqual(float8_add(0x09, 0x88), 0x00)
+        # 15/256 (0x0F) + (-8/256) (0x88) = 7/256 -> normalized exp = -5 < -4 -> 0x00
+        self.assertEqual(float8_add(0x0F, 0x88), 0x00)
+        # Negative underflow: -9/256 (0x89) + 8/256 (0x08) = -1/256 -> 0x00
+        self.assertEqual(float8_add(0x89, 0x08), 0x00)
+        # Unnormalized value smaller than 1/32 added to zero underflows to 0x00
+        self.assertEqual(float8_add(0x04, 0x00), 0x00)
+
+        # Exact minimum normalized boundary does NOT underflow:
+        # 1/16 (0x18) + (-1/32) (0x88) = 1/32 -> 0x08
+        self.assertEqual(float8_add(0x18, 0x88), 0x08)
+        self.assertEqual(float8_to_float(0x08), 0.03125)
+
+    def test_commutativity_across_sample_pairs(self) -> None:
+        sample = [0x00, 0x08, 0x0F, 0x28, 0x48, 0x5A, 0x5C, 0x6A, 0x6B, 0x78, 0x7F,
+                  0x80, 0x88, 0xBC, 0xC8, 0xEA, 0xF8, 0xFF]
+        for a in sample:
+            for b in sample:
+                try:
+                    ab = float8_add(a, b)
+                except FloatOverflowError:
+                    with self.assertRaises(FloatOverflowError):
+                        float8_add(b, a)
+                else:
+                    self.assertEqual(ab, float8_add(b, a))
+
+
+class TestFloat8PureBitConstraints(unittest.TestCase):
+    """Verify float8 arithmetic strictly avoids Fraction, Decimal, and Python float."""
+
+    def test_no_forbidden_imports_in_module(self) -> None:
+        source = inspect.getsource(float8)
+        tree = ast.parse(source)
+        for node in ast.walk(tree):
+            if isinstance(node, ast.Import):
+                for alias in node.names:
+                    self.assertNotIn(alias.name, {"fractions", "decimal"})
+            elif isinstance(node, ast.ImportFrom):
+                self.assertNotIn(node.module, {"fractions", "decimal"})
+
+    def test_no_float_or_true_division_in_arithmetic_functions(self) -> None:
+        for fn in (decode_float8, encode_float8, float8_add):
+            tree = ast.parse(inspect.getsource(fn))
+            for node in ast.walk(tree):
+                if isinstance(node, ast.Constant):
+                    self.assertNotIsInstance(
+                        node.value,
+                        float,
+                        f"Float literal found in {fn.__name__}",
+                    )
+                if isinstance(node, ast.Name):
+                    self.assertNotEqual(
+                        node.id,
+                        "float",
+                        f"Reference to float found in {fn.__name__}",
+                    )
+                if isinstance(node, ast.BinOp):
+                    self.assertNotIsInstance(
+                        node.op,
+                        ast.Div,
+                        f"True division (/) found in {fn.__name__}",
+                    )
+
+    def test_float8_add_runtime_does_not_call_float_conversion(self) -> None:
+        with patch.object(float8, "float8_to_float", side_effect=AssertionError("must not call float8_to_float")):
+            res = float8_add(0x5C, 0x5A)
+            self.assertIs(type(res), int)
+            self.assertEqual(res, 0x6B)
 
 
 if __name__ == "__main__":

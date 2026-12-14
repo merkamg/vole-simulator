@@ -1,0 +1,13 @@
+; Role B Test 2: MOVE, OR, AND, XOR, ROTATE and PC wraparound (FE -> 00)
+00: B108 ; if R1 == R0 jump to 08 (taken first time, not taken after wrap)
+02: 223C ; R2 <- 3C
+04: 7312 ; R3 <- A5 | 3C = BD
+06: B010 ; jump to 10
+08: B0FE ; jump to FE
+10: 8412 ; R4 <- A5 & 3C = 24
+12: 9512 ; R5 <- A5 ^ 3C = 99
+14: 4016 ; R6 <- R1 (A5)
+16: A603 ; rotate R6 right 3 -> B4
+18: F600 ; print B4
+1A: C000 ; HALT
+FE: 21A5 ; R1 <- A5, PC wraps FE + 2 = 00

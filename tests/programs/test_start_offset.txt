@@ -1,0 +1,5 @@
+; Test --start 20: Program begins at address 20 instead of 00
+00: 0000 ; invalid if run from 00
+20: 212A ; R1 <- 2A (42)
+22: F101 ; print 42
+24: C999 ; HALT regardless of operand digits

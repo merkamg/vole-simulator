@@ -1,107 +1,125 @@
-# Demo Video Senaryosu (≤ 8 Dakika)
+# Takım Demo Video Senaryosu (COE101 — ≤ 8 Dakika)
 
-**Proje:** Vole Makinesi Simülatörü (Brookshear Ek C)  
-**Hedef Süre:** **7 dakika 30 saniye** *(8 dakikalık üst sınırın altında 30 saniyelik güvenli pay)*  
-**Kayıt Formatı:** 1080p ekran kaydı + temiz mikrofon sesi (IDE ve terminal yazı tipi en az 16pt)
+**Proje:** Vole Makinesi Simülatörü (COE101 — Brookshear Ek C)  
+**Hedef Süre:** **7 dakika 30 saniye** *(8 dakikalık kesin üst sınırın altında 30 saniyelik güvenli pay)*  
+**Kayıt Kuralları (COE101 PDF Sayfa 5):**
+- **Süre:** En fazla **8 dakika** (8 dakikayı aşan kısım değerlendirilmez).
+- **Kesintisiz Ekran Kaydı:** Programlar çalıştırılırken **kesme, atlama veya montaj yapılmaz** — terminal çıktısı tek parça ve gerçek zamanlı görünmelidir.
+- **Kamera Zorunluluğu:** Her takım üyesi **kamerada görünür** biçimde (picture-in-picture veya ekran paylaşımı + kamera) kendi modülünü anlatır.
+- **Her Üyenin Anlatması Gereken 3 Başlık:**
+  1. Kendi modülü **nasıl çalışır?**
+  2. Aldığı **1 tasarım kararı**,
+  3. Tespit edip çözdüğü **1 hata (bug)**.
+- **Zorunlu Canlı Demo Kapsamı:**
+  - **3 adet herkese açık örnek program** (ders tarafından verilen 3 public sample program; örnek komutlarda `tests/programs/sample_pdf_add.txt` ve dersin diğer 2 örnek dosyası),
+  - **En az 3 adet kendi yazdığımız test programı** (en az biri `--trace` ile çalıştırılacak),
+  - `git log` çıktısının ekranda gösterilmesi.
 
 ---
 
 ## Özet Zaman Planı
 
-| Zaman Aralığı | Süre | Bölüm | Anlatıcı |
+| Zaman Aralığı | Süre | Bölüm | Anlatıcı (Kamerada) |
 | :---: | :---: | :--- | :---: |
-| **0:00 – 1:00** | 1 dk 00 sn | Giriş, Proje Amacı ve Takım Tanıtımı | A Kişisi |
-| **1:00 – 3:00** | 2 dk 00 sn | Mimari Genel Bakış & Kod Turu | A & B Kişisi |
-| **3:00 – 5:30** | 2 dk 30 sn | Canlı Terminal Demosu & Otomatik Testler | B Kişisi |
-| **5:30 – 6:45** | 1 dk 15 sn | Float8 (Excess-4) & D/E/F Komutları Gösterimi | C Kişisi |
-| **6:45 – 7:30** | 0 dk 45 sn | Kapanış, Zorluklar ve Özet | A / C Kişisi |
+| **0:00 – 0:40** | 0 dk 40 sn | Giriş, Takım Tanıtımı ve Klasör Yapısı | Rol A |
+| **0:40 – 2:00** | 1 dk 20 sn | Rol A Modülü (`memory.py`, `vole.py`): Çalışma, Tasarım Kararı, Çözülen Hata | Rol A |
+| **2:00 – 3:20** | 1 dk 20 sn | Rol B Modülü (`cpu.py`): Çalışma, Tasarım Kararı, Çözülen Hata | Rol B |
+| **3:20 – 4:40** | 1 dk 20 sn | Rol C Modülü (`float8.py`): Çalışma, Tasarım Kararı, Çözülen Hata | Rol C |
+| **4:40 – 6:50** | 2 dk 10 sn | **Kesintisiz Canlı Terminal Demosu** (3 Public Sample + ≥3 Kendi Testimiz + `--trace` + `run_tests.py`) | Rol A / B / C |
+| **6:50 – 7:30** | 0 dk 40 sn | `git log` Gösterimi ve Kapanış | Rol A (veya C) |
 
 ---
 
-## Dakika Dakika Çekim ve Konuşma Planı
+## Dakika Dakika Çekim Planı
 
-### Bölüm 1: Giriş (0:00 – 1:00)
-- **Ekranda Gösterilecekler:**
-  - `README.md` dosyası ve proje klasör ağacı (`ls -la`).
-  - Desteklenen opcode tablosuna kısa bakış.
+### Bölüm 1: Giriş ve Takım Tanıtımı (0:00 – 0:40) — Rol A
+- **Ekranda:** Proje klasörü (`ls -la`) ve `README.md` opcode tablosu.
+- **Konuşma İpuçları:**
+  - "Merhaba, ben `[Rol A]`, ekip arkadaşlarım `[Rol B]` ve `[Rol C]`. COE101 projemiz olan Brookshear Ek C Vole simülatörünü tanıtacağız."
+  - "Simülatörümüz 4 ana Python modülünden (`memory.py`, `cpu.py`, `float8.py`, `vole.py`) ve `tests/` paketinden oluşuyor; standart `1`–`C` ile genişletilmiş `D`, `E`, `F` komutlarının tamamını destekliyor."
+
+---
+
+### Bölüm 2: Rol A Modülü — `memory.py` ve `vole.py` (0:40 – 2:00) — Rol A (Kamerada)
+- **Ekranda:** `memory.py` (`load_program_text`, `changed_cells`) ve `vole.py` (`format_result`).
+- **Zorunlu 3 Nokta:**
+  1. **Nasıl çalışır:** 256 baytlık `bytearray(256)` belleği, `;` yorumlarını ayıklayan katı `ADDRESS: VALUE` yükleyiciyi ve `OUTPUT` / `TRACE` / `FINAL STATE` biçimlendirmesini kısaca gösterin.
+  2. **1 Tasarım Kararı:** Dosyada hatalı satır gördüğümüzde ilk hatada durmak yerine tüm satırları tarayıp `ProgramLoadError` içinde biriktirdik ve geçici `writes` listesi sayesinde herhangi bir hata varsa belleğe tek bayt bile yazmıyoruz (atomik yükleme).
+  3. **Çözülen 1 Hata:** Başlangıçta `snapshot()` çağrısını program yüklenmeden önce aldığımız için `Changed Memory` bölümünde programın kendi komutları da değişmiş gibi görünüyordu; ilk görüntüyü CPU ilk adıma geçmeden hemen önce alacak şekilde düzelttik.
+
+---
+
+### Bölüm 3: Rol B Modülü — `cpu.py` (2:00 – 3:20) — Rol B (Kamerada)
+- **Ekranda:** `cpu.py` (`fetch`, `step`, `disassemble`, `5RST`, `DR0S`, `ER0S`, `FR0X`).
+- **Zorunlu 3 Nokta:**
+  1. **Nasıl çalışır:** `fetch()` her adımda canlı bellekten 2 bayt okur (`self-modifying code` desteği) ve `PC = (PC + 2) & 0xFF` ile wrap-around yapar; `step()` 15 opcode'u (`1`–`F`), `Cxxx` durdurmayı, `0xxx` / sabit-0 `INVALID INSTRUCTION` kontrolünü ve `1000` adım sınırını uygular.
+  2. **1 Tasarım Kararı:** `PC` artışını Execute yerine Fetch aşamasında yapıp `pc_before` değerini `stop_pc` olarak sakladık; böylece hem `BRXY` dallanması hedef adresi bozmuyor hem de `HALT` / hata mesajlarında durulan gerçek komut adresi (`at PC=XY`) doğru raporlanıyor.
+  3. **Çözülen 1 Hata:** `5RST` komutunda ilk sürümde `a + b > 255` kontrolünü işaretli taşma sanmıştık (ör. `-1 + 1 = 0` yanlışlıkla taşma veriyordu); bunu `((a ^ res) & (b ^ res) & 0x80) != 0` formülüyle düzeltip yürütmeyi durdurmadan yalnızca `--trace` içinde `(OVERFLOW)` olarak raporladık.
+
+---
+
+### Bölüm 4: Rol C Modülü — `float8.py` (3:20 – 4:40) — Rol C (Kamerada)
+- **Ekranda:** `float8.py` (`decode_float8`, `float8_add`, `encode_float8`).
+- **Zorunlu 3 Nokta:**
+  1. **Nasıl çalışır:** `S EEE MMMM` alanlarını bit kaydırma/maskeleme ile çözer, iki mantisi ortak en küçük üsse (`min(exp_a, exp_b)`) sola kaydırarak (`<<`) hizalar, işaretli tam sayı toplar ve `.bit_length()` ile normalize edip alt bitleri keser (truncation). `exp > 3` için `FLOAT OVERFLOW`, `exp < -4` için `0x00` üretir. Python `float` yalnızca `F` komutu `X=3` modunda çıktı biçimlendirmek içindir.
+  2. **1 Tasarım Kararı:** Hizalamayı büyük üsse sağa kaydırarak değil, küçük üsse **sola kaydırarak (`<<`)** yapmayı seçtik; böylece toplama öncesinde hiçbir alt bit erken kaybolmuyor ve kesme yalnızca tek noktada (`encode_float8`) gerçekleşiyor.
+  3. **Çözülen 1 Hata:** İki zıt işaretli sayının toplamı `0` çıktığında veya sonuç `0x00` iken normalizasyon döngüsü `exp`'i sonsuza kadar azaltmaya çalışabiliyordu; `total == 0` ve `mant == 0` için erken `return 0x00` ekleyip `exp < -4` alt taşma korumasını yerleştirdik.
+
+---
+
+### Bölüm 5: Kesintisiz Canlı Terminal Demosu (4:40 – 6:50)
+> **KRİTİK KURAL:** Bu bölüm boyunca kaydı **kesmeyin / durdurmayın**. Tüm komutlar arka arkaya tek terminal oturumunda çalışsın.
+
+```bash
+# --- A) 3 Public Sample Program ---
+# 1. PDF örneği (5 + 7 = 12) --trace ile canlı izleme
+python3 vole.py tests/programs/sample_pdf_add.txt --trace
+
+# 2. ve 3. Ders tarafından paylaşılan diğer 2 public sample program
+# (Dosya adlarını dersten indirilen gerçek yollarla çalıştırın)
+python3 vole.py <public_sample_2.txt>
+python3 vole.py <public_sample_3.txt>
+
+# --- B) Kendi Yazdığımız Testlerden En Az 3 Tanesi ---
+# 1. Rol A: Dolaylı LOAD/STORE (D/E) ve OUTPUT modları (0/1/2)
+python3 vole.py tests/programs/test_a1_indirect_def.txt --trace
+
+# 2. Rol B: Döngü toplamı (1..5 = 15) ve işaretli 8-bit taşma (5RST)
+python3 vole.py tests/programs/test_b1_loop_twos_comp.txt
+
+# 3. Rol C: Float8 toplama, kesme, iptal, underflow ve mode 3 çıktısı
+python3 vole.py tests/programs/test_c1_float8_ops.txt
+
+# (Opsiyonel hızlı ek: Float8 taşma veya kendi kendini değiştiren kod)
+python3 vole.py tests/programs/test_c2_float_overflow.txt
+
+# --- C) Tüm Otomatik Test Paketi (11 program + 31 unittest) ---
+python3 tests/run_tests.py
+```
+
+- **Anlatım İpuçları:**
+  - `sample_pdf_add.txt --trace` çalışırken her adımın `PC`, `IR`, disassembly, `OUT=12` ve `Changed Memory: [80] = 0C` çıktısını işaret edin.
+  - `test_a1_indirect_def.txt --trace` çıktısında `D301`, `E302` ve `41 / 65 / A / -2` çıktısını vurgulayın.
+  - `test_c1_float8_ops.txt` çıktısında `2.75`, `2.5` (kesme), `0` (iptal) ve `0` (underflow) değerlerini gösterin.
+  - `python3 tests/run_tests.py` sonunda `Program suite: 11/11 passed, 0 failed` ve `Ran 31 tests ... OK` satırlarını gösterin.
+
+---
+
+### Bölüm 6: `git log` Gösterimi ve Kapanış (6:50 – 7:30) — Rol A / C
 - **Terminal Komutu:**
   ```bash
-  ls -la
+  git log --date=short --pretty=format:"%h | %ad | %an | %s" -n 15
   ```
-- **Konuşma Metni İpuçları (A Kişisi):**
-  - "Merhaba, biz `[Takım Üyeleri]`. Bu videoda Brookshear Ek C'de tanımlanan Vole makinesi için Python 3 ile geliştirdiğimiz simülatörü tanıtacağız."
-  - "Simülatörümüz 256 baytlık ana belleği, 16 adet 8-bit kaydediciyi, Program Sayacı ve Komut Kaydedicisini modelleyerek standart `1`–`C` komutlarını ve ders yönergesindeki `D`, `E`, `F` genişletilmiş komutlarını yürütmektedir."
-  - "Her ekip üyesinin görev dağılımını kısaca özetleyelim: A bellek ve CLI, B CPU çekirdeği ve komut döngüsü, C ise Excess-4 float8 aritmetiği ve test/dokümantasyondan sorumlu."
-
----
-
-### Bölüm 2: Mimari & Kod Turu (1:00 – 3:00)
-- **Ekranda Gösterilecekler:**
-  - **1:00 – 1:40 (A Kişisi):** `memory.py` ve `vole.py` içinde ana bellek dizisi, 8-bit maskeleme ve `.vole` dosya yükleyicisi.
-  - **1:40 – 3:00 (B Kişisi):** `cpu.py` içinde `step()` fonksiyonu:
-    1. Fetch: 2 bayt okuma ve `PC = (PC + 2) & 0xFF` (PC wrap-around).
-    2. Decode: `opcode`, `R`, `S`, `T`, `XY` alanlarının çıkarılması.
-    3. Execute: `5RST` ikiye tümleyen toplama, `BRXY` koşullu dallanma, `INVALID INSTRUCTION` ve 1000 adım sınırı.
-- **Konuşma Metni İpuçları:**
-  - *A Kişisi:* "`memory.py` 256 baytlık RAM'i soyutlar ve tüm okuma/yazmalarda 8-bit bütünlüğünü korur. `vole.py` ise `.vole` programlarını ayrıştırıp belleğe yükler ve son durumu okunabilir biçimde raporlar."
-  - *B Kişisi:* "`cpu.py` çekirdeğimizde her adımda önce 2 baytlık komut getirilir ve `PC` hemen 2 artırılıp 256'ya göre mod alınır; böylece `0xFE` adresinden `0x00`'a wrap-around doğal olarak çalışır. Ayrıca sonsuz döngülere karşı 1000 adım sınırı ve hatalı opcode'lar için `INVALID INSTRUCTION` koruması ekledik."
-
----
-
-### Bölüm 3: Canlı Terminal Demosu & Testler (3:00 – 5:30)
-- **Ekranda Gösterilecekler:**
-  - Terminalde önce örnek programın içeriği, ardından simülatör çıktısı, sonra bir döngü veya hata senaryosu ve son olarak tüm `unittest` paketi.
-- **Terminal Komutları:**
-  ```bash
-  # 1. İkiye tümleyen toplama ve taşma programını incele ve çalıştır
-  cat programs/01_int_add_overflow.vole
-  python3 vole.py programs/01_int_add_overflow.vole
-
-  # 2. Döngü / dallanma (1+2+3+4+5 = 15 = 0x0F)
-  python3 vole.py programs/04_loop_sum.vole
-
-  # 3. Tüm birim ve entegrasyon testlerini çalıştır
-  python3 -m unittest discover -s tests -v
-  ```
-- **Konuşma Metni İpuçları (B Kişisi):**
-  - "`01_int_add_overflow.vole` programında iki sayıyı kaydedicilere yüklüyor, `5RST` ile 8-bit taşma kuralıyla toplayıp belleğe yazıyor ve `C000` ile duruyoruz. Çıktıda beklediğimiz kaydedici ve bellek değerlerini (`0x80` ve `0x04`) birebir görüyoruz."
-  - "Şimdi döngü içeren bir programla `BRXY` koşullu atlamasının nasıl çalıştığını görelim." *(Çıktıda sayaç ve son sonucu işaret edin.)*
-  - "Son olarak tüm birim ve entegrasyon test paketimizi çalıştırıyoruz. Gördüğünüz gibi bellek, CPU, PC wrap-around, 1000 adım sınırı ve geçersiz komut testlerinin tamamı hatasız geçti."
-
----
-
-### Bölüm 4: Float8 & D/E/F Komutları Gösterimi (5:30 – 6:45)
-- **Ekranda Gösterilecekler:**
-  - **5:30 – 6:05:** `float8.py` içinde `S EEE MMMM` çözme/kodlama ve `Fraction` ile kesirli toplama bölümü + float8 örnek programının canlı çalıştırılması.
-  - **6:05 – 6:45:** `D`, `E`, `F` genişletilmiş komutlarının `cpu.py`'deki kısa görünümü ve bu komutları test eden programın terminalde çalıştırılması.
-- **Terminal Komutları:**
-  ```bash
-  # Excess-4 float8 toplama örneği (0x5C [1.5] + 0x5A [1.25] = 0x6B [2.75])
-  python3 vole.py programs/02_float8_add.vole
-
-  # Genişletilmiş D, E, F komutları demosu [PDF'TEN EKLENECEK]
-  python3 vole.py programs/<def_programi>.vole
-  ```
-- **Konuşma Metni İpuçları (C Kişisi):**
-  - "`6RST` komutu için geliştirdiğimiz `float8.py` modülünde 1 işaret, 3 Excess-4 üs ve 4 mantis bitini Python `Fraction` sınıfıyla kesin kesirli değerlere çevirip topluyoruz; böylece ara yuvarlama hatalarını önlüyoruz."
-  - "Örneğimizde `0x5C` (`1.5`) ile `0x5A` (`1.25`) toplandığında elle hesapladığımız `0x6B` (`2.75`) sonucunu, `2.5 + 0.125 = 2.625` işleminde ise 4-bit kesme sonucu `0x6A` (`2.5`) değerini elde ediyoruz."
-  - "Ders yönergesinde istenen `D`, `E` ve `F` komutlarını da işlemci çekirdeğine entegre ettik. Şimdi bu komutların canlı çıktısını ve doğrulama sonuçlarını görüyorsunuz." *(PDF'teki D/E/F tanımına göre 1-2 cümle ekleyin.)*
-
----
-
-### Bölüm 5: Kapanış (6:45 – 7:30)
-- **Ekranda Gösterilecekler:**
-  - `docs/rapor_taslak.md` içindeki doğrulama tablosu veya son terminal test özeti (`OK`).
-- **Konuşma Metni İpuçları (A veya C Kişisi):**
-  - "Özetle, Brookshear Ek C Vole makinesini modüler mimari, kesin float8 aritmetiği, güvenlik kontrolleri ve kapsamlı otomatik testlerle tamamladık."
-  - "En önemli teknik kazanımlarımız, Fetch aşamasında `PC` sarma mantığını donanımla birebir kurmak ve `Fraction` ile deterministik 8-bit kayan nokta aritmetiği elde etmek oldu."
-  - "İzlediğiniz için teşekkür ederiz."
+- **Konuşma İpuçları:**
+  - "Burada `git log` çıktımızda her ekip üyesinin kendi modüllerine ve testlerine yaptığı düzenli commit'leri görebilirsiniz."
+  - "Tüm COE101 gereksinimlerini karşılayan, 11 program ve 31 birim testinin tamamından geçen Vole simülatörümüzü dinlediğiniz için teşekkür ederiz."
 
 ---
 
 ## Çekim Öncesi Kontrol Listesi
-- [ ] Terminal geçmişi temizlendi (`clear`) ve yazı boyutu uzaktan okunabilir (≥ 16pt).
-- [ ] Tüm testler çekim öncesinde `python3 -m unittest discover -s tests -v` ile `OK` veriyor.
-- [ ] `D`, `E`, `F` demo programlarının dosya adları yukarıdaki yer tutucularla değiştirildi.
-- [ ] Mikrofon ses seviyeleri 3 takım üyesi arasında dengeli.
-- [ ] Toplam video süresi **8:00** sınırını aşmıyor (hedef: `7:15 – 7:45`).
+- [ ] Ekran paylaşımı + kamera kaydı açık; 3 üyenin tamamı kendi bölümünde kamerada görünüyor.
+- [ ] Terminal yazı boyutu en az 16pt ve ekran kaydı program çalıştırma sırasında **kesintisiz**.
+- [ ] 3 public sample program + en az 3 kendi testimiz (`--trace` dâhil) çekimden önce denendi.
+- [ ] `python3 tests/run_tests.py` çıktısı `11/11 passed` ve `Ran 31 tests ... OK` veriyor.
+- [ ] `git log` çıktısı tüm takım üyelerinin gerçek commit'lerini gösteriyor.
+- [ ] Toplam süre **8:00** altında (hedef: `7:15 – 7:45`).

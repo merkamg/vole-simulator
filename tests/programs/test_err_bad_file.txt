@@ -1,0 +1,8 @@
+; Error Test: multiple invalid lines (must report every bad line without crashing)
+00: 2005 ; valid line
+02 2107  ; missing colon (line 3)
+GG: 2201 ; bad hex address (line 4)
+04: 123  ; odd/invalid length value (line 5)
+06: ZZZZ ; non-hex value (line 6)
+100: 2001 ; address out of range (line 7)
+08: C000 ; valid line

@@ -1,0 +1,8 @@
+; Role A Test 2: Self-modifying code (PDF Rule 3 & Rule 4)
+; Overwrites byte at 06 with C0 so instruction at 06 becomes C0FF (HALT)
+00: 20C0 ; R0 <- C0
+02: 3006 ; [06] <- C0
+04: 2101 ; R1 <- 01
+06: 21FF ; becomes C0FF -> HALT regardless of operand
+08: 2199 ; never reached
+0A: C000

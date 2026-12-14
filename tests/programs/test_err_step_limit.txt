@@ -1,0 +1,2 @@
+; Error Test: Infinite loop triggers STEP LIMIT REACHED at PC=00
+00: B000 ; jump to 00 forever

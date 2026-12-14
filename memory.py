@@ -1,4 +1,4 @@
-"""256-byte byte-addressable main memory for the Brookshear Vole machine."""
+"""256-byte byte-addressable main memory and strict program loader for Brookshear Vole."""
 
 from __future__ import annotations
 
@@ -6,18 +6,35 @@ from pathlib import Path
 import re
 
 MEMORY_SIZE = 256
-_HEX_RE = re.compile(r"^[0-9a-fA-F]+$")
-_COMMENT_MARKERS = ("#", ";", "//")
+_ADDR_RE = re.compile(r"[0-9a-fA-F]{1,2}")
+_VALUE_RE = re.compile(r"[0-9a-fA-F]{2}|[0-9a-fA-F]{4}")
 
 
-def _strip_comment(line: str) -> str:
-    """Remove any trailing comment starting with '#', ';', or '//'."""
-    earliest: int | None = None
-    for marker in _COMMENT_MARKERS:
-        idx = line.find(marker)
-        if idx != -1 and (earliest is None or idx < earliest):
-            earliest = idx
-    return line if earliest is None else line[:earliest]
+class ProgramLoadError(Exception):
+    """Raised when a Vole program contains one or more invalid lines."""
+
+    def __init__(self, errors: list[tuple[int, str]]) -> None:
+        self.errors: list[tuple[int, str]] = list(errors)
+        super().__init__(self._format_errors())
+
+    def _format_errors(self) -> str:
+        return "\n".join(f"Line {line_no}: {msg}" for line_no, msg in self.errors)
+
+    def __str__(self) -> str:
+        return self._format_errors()
+
+
+def changed_cells(initial: list[int], final: list[int]) -> list[tuple[int, int]]:
+    """Return ``[(addr, val), ...]`` for every address where ``final[addr] != initial[addr]``."""
+    if len(initial) != len(final):
+        raise ValueError(
+            f"Memory snapshots must have equal length ({len(initial)} != {len(final)})"
+        )
+    return [
+        (addr, final_val & 0xFF)
+        for addr, (init_val, final_val) in enumerate(zip(initial, final))
+        if (final_val & 0xFF) != (init_val & 0xFF)
+    ]
 
 
 class Memory:
@@ -52,74 +69,97 @@ class Memory:
         for offset, byte in enumerate(data):
             self.write((start_address + offset) & 0xFF, byte)
 
-    def load_program_text(self, text: str, start_address: int = 0) -> None:
-        """Parse hex program text and load the resulting bytes into memory.
-
-        Supports:
-        - Comments starting with ``#``, ``;``, or ``//``.
-        - Optional per-line hex address prefixes such as ``00: 2005`` or ``10: 20 05``.
-        - Whitespace-separated tokens of 2 hex digits (1 byte), 4 hex digits
-          (2 bytes, big-endian), or any even-length hex string.
-
-        Raises:
-            ValueError: On invalid hex digits, odd-length tokens, or invalid address prefixes.
-        """
-        cursor = start_address & 0xFF
-        writes: list[tuple[int, int]] = []
-
-        for line_number, raw_line in enumerate(text.splitlines(), start=1):
-            cleaned = _strip_comment(raw_line).strip()
-            if not cleaned:
-                continue
-
-            if ":" in cleaned:
-                addr_part, data_part = cleaned.split(":", 1)
-                addr_str = addr_part.strip()
-                if not addr_str or not _HEX_RE.match(addr_str):
-                    raise ValueError(
-                        f"Line {line_number}: invalid address prefix {addr_part.strip()!r}"
-                    )
-                addr_val = int(addr_str, 16)
-                if addr_val >= MEMORY_SIZE:
-                    raise ValueError(
-                        f"Line {line_number}: address 0x{addr_val:X} out of range (0x00..0xFF)"
-                    )
-                cursor = addr_val
-                cleaned = data_part.strip()
-
-            if not cleaned:
-                continue
-
-            for token in cleaned.split():
-                if len(token) % 2 != 0 or not _HEX_RE.match(token):
-                    raise ValueError(
-                        f"Line {line_number}: invalid hex token {token!r}"
-                    )
-                for idx in range(0, len(token), 2):
-                    byte_val = int(token[idx : idx + 2], 16)
-                    writes.append((cursor, byte_val))
-                    cursor = (cursor + 1) & 0xFF
-
-        for addr, byte_val in writes:
-            self.write(addr, byte_val)
-
-    def load_program_file(self, path: str, start_address: int = 0) -> None:
-        """Read a hex program file from ``path`` and load it into memory."""
-        text = Path(path).read_text(encoding="utf-8")
-        self.load_program_text(text, start_address=start_address)
-
     def snapshot(self) -> list[int]:
         """Return a copy of all 256 memory bytes as a list of ints."""
         return list(self._cells)
 
-    def dump(self, only_nonzero: bool = False) -> str:
-        """Format memory contents as human-readable hex.
+    @staticmethod
+    def changed_cells(initial: list[int], final: list[int]) -> list[tuple[int, int]]:
+        """Return ``[(addr, val), ...]`` for every address where ``final[addr] != initial[addr]``."""
+        return changed_cells(initial, final)
 
-        Args:
-            only_nonzero: When True, emit ``ADDR: VAL`` lines for nonzero cells only
-                (or ``(empty)`` if all cells are zero). When False, emit a 16x16 hex
-                table with row headers ``00:`` .. ``F0:``.
+    def load_program_text(self, text: str) -> None:
+        """Parse strict ``ADDRESS: VALUE`` hex program text and load bytes into memory.
+
+        Input rules (COE101 Vole specification):
+        - One entry per line: ``ADDRESS: VALUE`` with optional comments after ``;``.
+        - Blank lines and comment-only lines are ignored.
+        - Every non-empty line must contain ``:`` separating ``ADDRESS`` and ``VALUE``.
+        - ``ADDRESS`` must be 1 or 2 valid hex digits (``00``..``FF``, case-insensitive).
+        - ``VALUE`` must be a single token of either 4 hex digits (2 bytes written to
+          ``addr`` and ``(addr + 1) & 0xFF``) or 2 hex digits (1 byte written to ``addr``).
+
+        Scans all lines and collects every invalid line into ``ProgramLoadError``.
+        If any line is invalid, memory is not modified.
         """
+        errors: list[tuple[int, str]] = []
+        writes: list[tuple[int, int]] = []
+
+        for line_no, raw_line in enumerate(text.splitlines(), start=1):
+            cleaned = raw_line.split(";", 1)[0].strip()
+            if not cleaned:
+                continue
+
+            if ":" not in cleaned:
+                errors.append(
+                    (line_no, f"missing ':' separator in {cleaned!r}")
+                )
+                continue
+
+            addr_part, value_part = cleaned.split(":", 1)
+            addr_str = addr_part.strip()
+            value_str = value_part.strip()
+
+            line_problems: list[str] = []
+            addr_val: int | None = None
+
+            if not addr_str:
+                line_problems.append("missing address before ':'")
+            elif not _ADDR_RE.fullmatch(addr_str):
+                line_problems.append(
+                    f"invalid address {addr_str!r} (expected 1 or 2 hex digits in 00..FF)"
+                )
+            else:
+                addr_val = int(addr_str, 16)
+
+            if not value_str:
+                line_problems.append("missing value after ':'")
+            elif not _VALUE_RE.fullmatch(value_str):
+                line_problems.append(
+                    f"invalid value {value_str!r} (expected a single 2- or 4-digit hex token)"
+                )
+
+            if line_problems:
+                errors.append((line_no, "; ".join(line_problems)))
+                continue
+
+            assert addr_val is not None
+            if len(value_str) == 2:
+                writes.append((addr_val, int(value_str, 16)))
+            else:
+                hi = int(value_str[0:2], 16)
+                lo = int(value_str[2:4], 16)
+                writes.append((addr_val, hi))
+                writes.append(((addr_val + 1) & 0xFF, lo))
+
+        if errors:
+            raise ProgramLoadError(errors)
+
+        for addr, byte_val in writes:
+            self.write(addr, byte_val)
+
+    def load_program_file(self, path: str) -> None:
+        """Read a UTF-8 hex program file from ``path`` and load it into memory."""
+        try:
+            text = Path(path).read_text(encoding="utf-8-sig")
+        except UnicodeDecodeError as exc:
+            raise ProgramLoadError(
+                [(1, f"file is not valid UTF-8 text ({exc.reason})")]
+            ) from exc
+        self.load_program_text(text)
+
+    def dump(self, only_nonzero: bool = False) -> str:
+        """Format memory contents as human-readable hex."""
         if only_nonzero:
             lines = [
                 f"{addr:02X}: {val:02X}"

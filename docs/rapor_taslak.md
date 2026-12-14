@@ -1,137 +1,132 @@
-# Vole Makinesi Simülatörü — Proje Teslim Raporu
+# Vole Makinesi Simülatörü — COE101 Proje Teslim Raporu
 
-**Ders:** `[DERS KODU - DERS ADI]`  
+**Ders:** COE101 — Bilgisayar Mühendisliğine Giriş  
 **Proje Başlığı:** Brookshear Ek C (Vole) Makine Dili Simülatörü Tasarımı ve Uygulaması  
 **Tarih:** `[GG.AA.YYYY]`
 
 **Takım Üyeleri:**
-- **A Kişisi:** `[AD SOYAD - ÖĞRENCİ NO]`
-- **B Kişisi:** `[AD SOYAD - ÖĞRENCİ NO]`
-- **C Kişisi:** `[AD SOYAD - ÖĞRENCİ NO]`
+- **Rol A:** `[AD SOYAD - ÖĞRENCİ NO]` (`memory.py`, `vole.py`, Rol A testleri)
+- **Rol B:** `[AD SOYAD - ÖĞRENCİ NO]` (`cpu.py`, `tests/test_vole.py`, Rol B testleri)
+- **Rol C:** `[AD SOYAD - ÖĞRENCİ NO]` (`float8.py`, `tests/test_float8.py`, Rol C testleri, dokümantasyon)
 
 ---
 
 ## 1. Giriş ve Proje Amacı
 
-Modern bilgisayarların çalışma prensibini anlamanın en etkili yolu, von Neumann mimarisinin temel bileşenlerini (ana bellek, merkezi işlem birimi, kaydediciler ve makine komut döngüsü) küçük ve gözlemlenebilir bir model üzerinde gerçeklemektir. Bu projede, J. Glenn Brookshear'ın *Computer Science: An Overview* kitabının **Ek C** bölümünde tanımlanan **Vole** makinesinin tam işlevsel bir Python simülatörü geliştirilmiştir.
+Von Neumann bilgisayar mimarisinin temel çalışma ilkelerini (paylaşımlı bellek, kaydediciler, Program Sayacı, Komut Kaydedicisi ve makine döngüsü) somut biçimde kavramanın en etkili yolu, küçük fakat eksiksiz bir makine dili simülatörü inşa etmektir. Bu projede, J. Glenn Brookshear'ın *Computer Science: An Overview* kitabının **Bölüm 1.7 ve Ek C** bölümlerinde tanımlanan **Vole** mimarisi, COE101 ders yönergesindeki genişletilmiş `D`, `E`, `F` komutları ve hata kurallarıyla birlikte Python 3 kullanılarak gerçekleştirilmiştir.
 
-Projenin temel amaçları şunlardır:
-1. 256 baytlık ana bellek, 16 adet 8-bit genel amaçlı kaydedici (`R0`–`RF`), Program Sayacı (`PC`) ve Komut Kaydedicisi (`IR`) yapısını birebir modellemek.
-2. **Fetch–Decode–Execute** (Getir–Çöz–Çalıştır) makine döngüsünü adım adım izleyebilen, deterministik bir işlemci simülatörü kurmak.
-3. İkiye tümleyen tam sayı toplama (`5RST`), 8-bit **Excess-4** kayan noktalı toplama (`6RST`), bit düzeyi işlemler (`7`–`A`), bellek/aktarım komutları (`1`–`4`), koşullu dallanma (`B`), durdurma (`C`) ile ders yönergesinde tanımlanan genişletilmiş komutları (`D`, `E`, `F`) doğruluk garantisiyle çalıştırmak.
-4. Sınır durumlarını (8-bit taşma, `PC` sarma/wrap-around, geçersiz komut tespiti ve 1000 adım sonsuz döngü koruması) sistematik birim testleriyle doğrulamak.
+Simülatör şu gereksinimlerin tamamını karşılar:
+1. Tek ve paylaşımlı 256 baytlık ana bellek (`0x00`–`0xFF`) ile kendi kendini değiştiren kod (self-modifying code) desteği.
+2. 16 adet 8-bit kaydedici (`R0`–`RF`), 8-bit `PC`, 16-bit `IR` ve standart `1`–`C` + genişletilmiş `D`, `E`, `F` komutlarını yürüten deterministik Fetch–Decode–Execute motoru.
+3. Yalnızca **saf bit ve tam sayı işlemleriyle** çalışan Brookshear 8-bit Excess-4 kayan noktalı aritmetik (`6RST`).
+4. Katı `ADDRESS: VALUE ; comment` program yükleyici, çoklu satır hata toplama, `--trace` / `--start` / `--step-limit` CLI seçenekleri, disassembler ve değişen bellek raporu.
 
 ---
 
 ## 2. Mimari ve Modül Tasarımı
 
-Simülatör, bakım kolaylığı, birim test edilebilirliği ve takım üyeleri arasında net sorumluluk paylaşımı sağlamak amacıyla dört ana Python modülüne ayrılmıştır:
+Proje dört ana Python modülüne ve kapsamlı bir `tests/` doğrulama paketine ayrılmıştır:
 
 | Modül | Sorumluluk Alanı | Temel Bileşenler |
 | :--- | :--- | :--- |
-| **`memory.py`** | Ana bellek yönetimi | 256 elemanlı bayt dizisi (`0x00`–`0xFF`), sınır ve 8-bit maskeleme kontrollü okuma/yazma, bellek dökümü (hex dump) |
-| **`cpu.py`** | İşlemci çekirdeği | 16 adet 8-bit kaydedici (`R0`–`RF`), `PC`, `IR`, `halted` bayrağı, `step()` / `run()` döngüsü ve opcode işleyicileri |
-| **`float8.py`** | Kayan noktalı aritmetik | 8-bit Excess-4 biçimi çözme (`decode`), kodlama (`encode`), kesin kesirli aritmetikle toplama (`add_float8`) |
-| **`vole.py`** | Komut satırı ve yükleyici | `.vole` dosyalarını ayrıştırma, belleğe yükleme, simülasyonu başlatma, adım izi ve son durum raporlama |
-
-### Veri Akışı Diyagramı
+| **`memory.py`** | Bellek ve katı yükleyici | 256 baytlık `Memory` sınıfı (`read`, `write`, `read_word`, `snapshot`), `changed_cells()`, tüm hatalı satırları toplayan `load_program_text()` / `ProgramLoadError` |
+| **`cpu.py`** | İşlemci çekirdeği | `CPU` sınıfı (`R0`–`RF`, `PC`, `IR`, `fetch`, `decode`, `step`, `run`), `disassemble()`, `TraceEntry`, `ExecutionResult`, 15 opcode (`1`–`F`), `1000` adım sınırı |
+| **`float8.py`** | 8-bit Excess-4 aritmetik | Saf bit/tam sayı `decode_float8()`, `encode_float8()`, `float8_add()`, `FloatOverflowError`; yalnızca çıktı biçimlendirme için `float8_to_float()` / `format_float8_value()` |
+| **`vole.py`** | CLI ve raporlama | `argparse` arayüzü (`--trace`, `--start XY`, `--step-limit N`), `run_program_file()`, `format_result()` (`OUTPUT`, `TRACE`, `FINAL STATE`) |
 
 ```text
-  [.vole Program Dosyası]
-             │
-             ▼
-    ┌─────────────────┐
-    │     vole.py     │  (Dosya ayrıştırma, CLI argümanları, çıktı raporu)
-    └────────┬────────┘
-             │ programı yükle (0x00..0xFF)
-             ▼
-    ┌─────────────────┐       2 bayt komut oku (Fetch)       ┌─────────────────┐
-    │    memory.py    │ ◄──────────────────────────────────► │     cpu.py      │
-    │  256 Byte RAM   │       1RXY oku / 3RXY yaz            │ R0..RF, PC, IR  │
-    └─────────────────┘                                      └────────┬────────┘
-                                                                      │ 6RST opcode
-                                                                      ▼
-                                                             ┌─────────────────┐
-                                                             │    float8.py    │
-                                                             │ Excess-4 Float  │
-                                                             └─────────────────┘
+  [tests/programs/*.txt (ADDRESS: VALUE ; comment)]
+                         │
+                         ▼
+                ┌─────────────────┐
+                │     vole.py     │  (CLI: --trace, --start XY, format_result)
+                └────────┬────────┘
+                         │ load_program_file() -> tüm satırları doğrula
+                         ▼
+                ┌─────────────────┐  fetch / 1RXY / 3RXY / DR0S / ER0S  ┌─────────────────┐
+                │    memory.py    │ ◄─────────────────────────────────► │     cpu.py      │
+                │  256 Byte RAM   │    (Paylaşımlı Bellek & Snapshot)   │ R0..RF, PC, IR  │
+                └─────────────────┘                                     └────────┬────────┘
+                                                                                 │ 6RST / FR03
+                                                                                 ▼
+                                                                        ┌─────────────────┐
+                                                                        │    float8.py    │
+                                                                        │ Bit/Int Excess4 │
+                                                                        └─────────────────┘
 ```
-
-Bu katmanlı tasarım sayesinde `float8.py` işlemciden bağımsız olarak test edilebilir; `memory.py` yalnızca adresleme ve bayt bütünlüğünden sorumlu olur; `cpu.py` ise tüm makine durum geçişlerini tek merkezden yönetir.
 
 ---
 
 ## 3. Uygulama Detayları
 
-### 3.1 Fetch–Decode–Execute Döngüsü ve PC Wrap-Around
-Her makine adımında CPU şu üç aşamayı izler:
-1. **Fetch (Getir):** `PC` adresindeki yüksek bayt ve `(PC + 1) & 0xFF` adresindeki düşük bayt bellekten okunarak 16-bitlik `IR` komutu oluşturulur: `IR = (mem[PC] << 8) | mem[(PC + 1) & 0xFF]`. Hemen ardından Program Sayacı 2 artırılır ve 8-bit sınırına sarılır: `PC = (PC + 2) & 0xFF`. Bu **PC wrap-around** davranışı, `0xFE` adresindeki bir komuttan sonra yürütmenin hata vermeden `0x00` adresinden devam etmesini (veya `0xFF` başlangıçlı hizalanmamış bir komutun ikinci baytının `0x00` adresinden okunmasını) sağlar.
-2. **Decode (Çöz):** 16-bitlik komut dört adet 4-bitlik parçaya (nibble) ayrılır: `opcode = (IR >> 12) & 0xF`, `r = (IR >> 8) & 0xF`, `s = (IR >> 4) & 0xF`, `t = IR & 0xF`, ayrıca 8-bit işlenen `xy = IR & 0xFF`.
-3. **Execute (Çalıştır):** Çözülen opcode ilgili işleyiciye yönlendirilir. Dallanma (`BRXY`) koşulu sağlanırsa `PC = xy` olarak güncellenir; durdurma (`C000`) gelirse `halted = True` yapılır.
+### 3.1 Paylaşımlı Bellek, Kendi Kendini Değiştiren Kod ve Katı Yükleyici (`memory.py`)
+- **Tek 256 Baytlık Bellek:** Komutlar ve veriler aynı `bytearray(256)` alanında saklanır. `CPU.fetch()` her adımda doğrudan `memory.read_word(pc)` çağrısıyla canlı bellekten okuma yapar; komut önbelleklemesi yapılmaz. Bu sayede `3RXY` veya `ER0S` ile bellek üzerinde değiştirilen bir komut baytı, `PC` o adrese geldiğinde yeni biçimiyle yürütülür (`test_a2_self_modify.txt`).
+- **Değişen Bellek Raporlama:** Yürütme başında `memory.snapshot()` ile ilk bellek görüntüsü alınır. Çalışma bitiminde `changed_cells(initial, final)` yalnızca değeri değişen hücreleri `[(addr, val), ...]` olarak döndürür ve `FINAL STATE` altında `Changed Memory:` başlığıyla raporlar.
+- **Katı Çok Satırlı Yükleyici:** `load_program_text()` her satırda `;` sonrası yorumu ayırır, boş satırları atlar ve kalan satırların `ADDRESS: VALUE` biçimine uyup uymadığını düzenli ifadelerle doğrular (`ADDRESS` 1–2 hex hane `00`–`FF`; `VALUE` tek bir 2 veya 4 hex haneli token). İlk hatada durmak yerine **tüm dosyayı tarar**, geçersiz tüm satırları `Line N: ...` biçiminde `ProgramLoadError` içinde toplar ve herhangi bir hata varsa belleğe tek bayt bile yazmaz (`test_err_bad_file.txt`).
 
-### 3.2 8-Bit İkiye Tümleyen Toplama (`5RST`)
-`5RST` komutu, `S` ve `T` kaydedicilerindeki 8-bitlik desenleri işaretli ikiye tümleyen sayılar (`-128` ile `+127` arası) olarak toplar. İkiye tümleyen aritmetiğinin modüler özelliği gereği, 8-bitlik toplam `(R[S] + R[T]) & 0xFF` işlemiyle elde edilir; 9. bite taşan elde (carry) atılır. Örneğin `0x05` (`+5`) ile `0xFD` (`-3`) toplandığında `0x102 & 0xFF = 0x02` (`+2`) sonucu doğrudan elde edilir.
+### 3.2 Fetch–Decode–Execute, Disassembler ve Hata Kuralları (`cpu.py`)
+- **Fetch & PC Wrap-Around:** `hi, lo = self.memory.read_word(self.pc)` ile `(hi << 8) | lo` olarak 16-bit `IR` oluşturulur ve `PC = (PC + 2) & 0xFF` ile güncellenir. Böylece `0xFE` adresindeki bir komuttan sonra `PC` otomatik olarak `0x00` adresine sarar; `BRXY` dallanması çalıştığında `PC = XY` ataması üzerine fazladan `+2` eklenmez.
+- **Disassembler:** `disassemble(instruction)` fonksiyonu her 16-bit komutu okunabilir sözdizimine çevirir (ör. `LOAD R2 <- [80]`, `ADD R2 <- R0 + R1`, `LOAD R3 <- [R1]`, `OUT R2 (mode 1)`). Bu çıktı `--trace` modunda her adımda kaydedici/bellek değişimiyle birlikte gösterilir.
+- **İkiye Tümleyen Toplama (`5RST`) ve Taşma İzleme:** Sonuç `(a + b) & 0xFF` olarak hesaplanır. İşaretli taşma `((a ^ res) & (b ^ res) & 0x80) != 0` koşuluyla (aynı işaretli iki sayının toplamının ters işaret vermesi) saptanır; COE101 kuralı gereği yürütme **kesilmez**, yalnızca `TraceEntry.changes` alanında `R5=80 (OVERFLOW)` biçiminde bildirilir.
+- **HALT (`Cxxx`) ve `INVALID INSTRUCTION`:** `C` opcode'lu her komut (`C000`, `C999`, `C0FF` vb.) işlenen hanelerinden bağımsız olarak `halted = True` yapar. `0xxx` komutları, sabit `0` nibble kuralını bozan biçimler (`4XRS` `X!=0`, `ARX1` `X!=0`, `DRXS`, `ERXS`, `FRXX`) ve geçersiz `F` çıkış modları (`X ∉ {0,1,2,3}`) yürütmeyi `INVALID INSTRUCTION at PC=XY` ile durdurur.
+- **1000 Adım Sınırı:** `step_count >= step_limit` (varsayılan `1000`) olduğunda `StepLimitError("STEP LIMIT REACHED")` fırlatılır ve çalışma sonsuz döngüye girmeden `Status: STEP LIMIT REACHED at PC=XY` ile sonlanır.
 
-### 3.3 Excess-4 Float8 Kesirli Aritmetik (`6RST`)
-Brookshear 8-bit kayan noktalı sayı biçimi `S EEE MMMM` düzenindedir:
-- **İşaret biti (`S`, 1 bit):** `0` pozitif, `1` negatif.
-- **Üs (`EEE`, 3 bit, Excess-4):** Gerçek üs `e = EEE - 4` olup `-4` ile `+3` aralığındadır.
-- **Mantis (`MMMM`, 4 bit):** İkili taban noktası mantisin en solundadır (`0.MMMM₂ = MMMM / 16`).
+### 3.3 Genişletilmiş Komutlar (`D`, `E`, `F`)
+- **`D` (`DR0S`) — Dolaylı Yükleme (`LOAD R <- [R_S]`):** Üçüncü nibble `0` olmalıdır. `addr = R[S] & 0xFF` adresindeki bellek baytı okunur ve `R` kaydedicisine yazılır. Dizi ve işaretçi (pointer) benzeri erişimlere imkân tanır.
+- **`E` (`ER0S`) — Dolaylı Yazma (`STORE [R_S] <- R`):** Üçüncü nibble `0` olmalıdır. `R` kaydedicisindeki bayt, adresi `R[S] & 0xFF` olan bellek hücresine yazılır.
+- **`F` (`FR0X`) — Çıktı (`OUT R (mode X)`):** Üçüncü nibble `0` ve `X ∈ {0, 1, 2, 3}` olmalıdır. `R` kaydedicisinin değeri dört biçimden biriyle `outputs` listesine eklenir:
+  - `X = 0`: İki haneli büyük harf hex (ör. `0x41` → `"41"`).
+  - `X = 1`: İşaretli ondalık tam sayı (`val - 256 if val >= 128 else val`, ör. `0xFE` → `"-2"`).
+  - `X = 2`: ASCII karakteri (`chr(val)`, ör. `0x41` → `"A"`).
+  - `X = 3`: Excess-4 8-bit float sayısal değeri (`format_float8_value(val)`, ör. `0x6B` → `"2.75"`).
 
-Sayısal değer:
-$$\text{Değer} = (-1)^S \times \frac{\text{MMMM}}{16} \times 2^{\text{EEE} - 4}$$
+### 3.4 Saf Bit ve Tam Sayı İşlemlerle Excess-4 Float8 Aritmetiği (`float8.py`)
+Brookshear 8-bit kayan noktalı sayı biçimi `S EEE MMMM` (1 bit işaret, 3 bit Excess-4 üs `exp = EEE - 4 ∈ [-4, +3]`, 4 bit gizli bitsiz mantis `0.MMMM₂ = MMMM / 16`) şeklindedir. Sayısal değer $(-1)^S \times \frac{\text{MMMM}}{16} \times 2^{\text{EEE} - 4}$ olarak tanımlanır ve `mant == 0` olan her bayt sıfırı (`0x00`) temsil eder.
 
-Uygulamada Python'un `float` türünden kaynaklanabilecek yuvarlama sapmalarını önlemek için Python standart kütüphanesindeki `fractions.Fraction` (kesirli aritmetik) kullanılır. İki `float8` değeri önce kesin `Fraction` değerlerine çözülür, kesirli olarak toplanır, ardından tekrar en yakın/kesilmiş 4-bit normalize mantis ve Excess-4 üs biçimine kodlanır. Sonuç sıfırsa `0x00` döndürülür; alt taşma (underflow) veya üst taşma (overflow) durumları Brookshear temsil sınırlarına göre tutarlı biçimde ele alınır.
+`float8.py` tüm aritmetik aşamalarını **yalnızca saf tam sayı ve bit kaydırma operatörleriyle** yürütür (aritmetikte Python `float` kullanılmaz):
+1. **Çözme (`decode_float8`):** `sign = (b >> 7) & 1`, `exp = ((b >> 4) & 0x07) - 4`, `mant = b & 0x0F`.
+2. **Üs Hizalama (`float8_add`):** İki işlenenden biri sıfırsa diğeri normalize edilerek döndürülür. Aksi hâlde `common_exp = min(exp_a, exp_b)` seçilir ve her iki mantis sola kaydırılarak aynı ölçeğe getirilir: `aligned_a = mant_a << (exp_a - common_exp)`, `aligned_b = mant_b << (exp_b - common_exp)`.
+3. **İşaretli Tam Sayı Toplama:** `total = (-aligned_a if sign_a else aligned_a) + (-aligned_b if sign_b else aligned_b)`. Eğer `total == 0` ise `0x00` döndürülür; aksi durumda sonuç işareti `res_sign` ve mutlak değer `res_mag = abs(total)` elde edilir.
+4. **Normalizasyon ve Kesme (`encode_float8`):** `bits = res_mag.bit_length()` incelenir:
+   - `bits > 4` ise `shift = bits - 4` hesaplanır; `mant >>= shift` ile alt bitler **kesilir (truncation — yuvarlama yapılmaz)** ve `exp += shift` artırılır.
+   - `bits < 4` ise `shift = 4 - bits` hesaplanır; `mant <<= shift` ve `exp -= shift` uygulanır.
+5. **Taşma / Alt Taşma ve Paketleme:** Normalize üs `exp > 3` ise `FloatOverflowError("FLOAT OVERFLOW")` fırlatılır ve CPU `Status: FLOAT OVERFLOW` ile durur; `exp < -4` ise alt taşma oluşur ve `0x00` döndürülür. Geçerli aralıkta `((sign & 1) << 7) | (((exp + 4) & 0x07) << 4) | (mant & 0x0F)` paketlenir.
 
-### 3.4 1000 Adım Sınırı ve `INVALID INSTRUCTION`
-- **1000 Adım Sınırı:** Hatalı bir koşullu atlama (`BRXY`) nedeniyle programın sonsuz döngüye girmesi hâlinde simülatörün kilitlenmesini engellemek için `max_steps = 1000` üst sınırı uygulanır. 1000 adım sonunda `C000` görülmemişse yürütme durdurulur ve kullanıcıya adım sınırına ulaşıldığı bildirilir.
-- **`INVALID INSTRUCTION` Kontrolü:** `0` ile başlayan opcode'lar, sabit sıfır nibble kuralını ihlal eden biçimler (ör. `4XRS` içinde `X != 0`, `ARX1` içinde üçüncü nibble `!= 0`, `C000` dışında `C...`) veya tanımlanmamış komutlar tespit edildiğinde simülatör `INVALID INSTRUCTION` mesajı üreterek güvenli biçimde durur.
-
-### 3.5 Genişletilmiş Komutlar (`D`, `E`, `F`)
-> **Not:** Bu alt bölüm ders PDF'indeki resmi genişletilmiş opcode spesifikasyonuna göre tamamlanacaktır.
-
-- **`D` Komutu (`[PDF'TEN EKLENECEK]`):**
-  - *Biçim:* `[PDF'TEN EKLENECEK]`
-  - *İşlev ve Uygulama Detayı:* `[PDF'TEN EKLENECEK — Kaydedici/bellek etkisi, sınır koşulları ve örnek iz]`
-- **`E` Komutu (`[PDF'TEN EKLENECEK]`):**
-  - *Biçim:* `[PDF'TEN EKLENECEK]`
-  - *İşlev ve Uygulama Detayı:* `[PDF'TEN EKLENECEK — Kaydedici/bellek etkisi, sınır koşulları ve örnek iz]`
-- **`F` Komutu (`[PDF'TEN EKLENECEK]`):**
-  - *Biçim:* `[PDF'TEN EKLENECEK]`
-  - *İşlev ve Uygulama Detayı:* `[PDF'TEN EKLENECEK — Kaydedici/bellek etkisi, sınır koşulları ve örnek iz]`
+> **Not:** Python `float` tipi yalnızca `F` komutu `X=3` modunda son 8-bit baytı kullanıcıya okunabilir biçimde yazdırmak için `float8_to_float()` / `format_float8_value()` içinde kullanılır; `6RST` hesaplamasında hiçbir rolü yoktur.
 
 ---
 
-## 4. Test Stratejisi ve Elle Hesaplanmış Doğrulama Tablosu
+## 4. Test Stratejisi ve Doğrulama Tablosu
 
-Doğrulama iki katmanda yürütülmüştür:
-1. **Birim Testleri (`tests/`):** `memory.py` (sınırlar ve maskeleme), `float8.py` (kodlama/çözme, negatif sayılar, sıfır, taşma) ve `cpu.py` (her bir opcode tekil olarak) Python `unittest` çatısıyla test edilir.
-2. **Entegrasyon Testleri (`programs/`):** Çok komutlu `.vole` programları çalıştırılarak beklenen kaydedici, bellek ve `PC` durumları elle yapılan hesaplamalarla karşılaştırılır.
+Doğrulama `python3 tests/run_tests.py` ile tek komut altında çalıştırılan iki katmandan oluşur:
+- **11 Program Testi (`tests/programs/*.txt`):** Ders PDF örneği, Rol A/B/C senaryoları ve kenar/hata durumları.
+- **31 Birim Testi (`tests/test_float8.py`, `tests/test_vole.py`):** Tüm opcode'lar, sınır değerleri, saf bit float8 aritmetiği, yükleyici hata toplama ve CLI çıkış biçimleri.
 
-Aşağıdaki tabloda, elle hesaplanarak doğrulanan temel test senaryoları özetlenmiştir:
-
-| Test No | Senaryo / Program | Komut Dizisi (Hex) | Elle Hesaplanan Beklenen Sonuç | Doğrulanan Özellik | Durum |
-| :---: | :--- | :--- | :--- | :--- | :---: |
-| **T1** | Temel Toplama (`01_add.vole`) | `2105`, `2203`, `5312`, `33FF`, `C000` | `R1=0x05`, `R2=0x03`, `R3=0x08`, `MEM[0xFF]=0x08`, `PC=0x0A` | `2RXY`, `5RST`, `3RXY`, `C000` | `[GEÇTİ]` |
-| **T2** | Negatif İkiye Tümleyen Toplama | `2105`, `22FD`, `5312`, `C000` | `+5 + (-3) = +2` → `R3=0x02` (`0x102 & 0xFF`) | 8-bit işaretli taşma / carry atma | `[GEÇTİ]` |
-| **T3** | Excess-4 Float8 Toplama | `215C`, `2258`, `6312`, `C000` | `0x5C` (`1.5`) + `0x58` (`1.0`) = `2.5` → `R3=0x6A` (`0 110 1010`) | `6RST` kesirli float8 toplama | `[GEÇTİ]` |
-| **T4** | Bit Düzeyi & Döndürme | `2185`, `A102`, `220F`, `8312`, `C000` | `0x85` sağa 2 döndürme → `R1=0x61`; `0x61 & 0x0F` → `R3=0x01` | `AR0X` dairesel kaydırma, `8RST` | `[GEÇTİ]` |
-| **T5** | Koşullu Dallanma Döngüsü | `2000`, `2103`, `22FF`, `B10A`, `5112`, `B006`, `C000` | Sayaç `3→2→1→0` iner; `R1==R0` olunca `0x0A`'ya atlar ve durur (`R1=0x00`) | `BRXY` döngü kontrolü | `[GEÇTİ]` |
-| **T6** | PC Wrap-Around | `PC=0xFE`: `2142`, `0x00`: `C000` | `0xFE` sonrası `PC=(0xFE+2)&0xFF=0x00` olur, `R1=0x42`, `halted=True` | 8-bit `PC` mod-256 sarma | `[GEÇTİ]` |
-| **T7** | Geçersiz Komut & Adım Sınırı | (a) `0000` / `4123`<br>(b) `2000`, `B000` | (a) `INVALID INSTRUCTION` hatası<br>(b) 1000 adımda güvenli sonlandırma | Hata yönetimi ve sonsuz döngü koruması | `[GEÇTİ]` |
-| **T8** | Genişletilmiş Komutlar (`D`/`E`/`F`) | `[PDF'TEN EKLENECEK]` | `[PDF'TEN EKLENECEK]` | `D`, `E`, `F` opcode doğrulaması | `[BEKLİYOR]` |
+| # | Rol | Program Dosyası | Elle Hesaplanan Beklenen Sonuç | Doğrulanan Özellik | Durum |
+| :---: | :---: | :--- | :--- | :--- | :---: |
+| **1** | Sample | `sample_pdf_add.txt` | `R0=05`, `R1=07`, `R2=0C`, `[80]=0C`, `OUT=12`, `HALT at 0A` | `2RXY`, `5RST`, `3RXY`, `FR01`, `C000` | **GEÇTİ** |
+| **2** | Rol A | `test_a1_indirect_def.txt` | `[90]=41 → R3=41 → [91]=41`, `R4=FE`; `OUT: 41, 65, A, -2` | `DR0S`, `ER0S`, `FR0X` (`X=0,1,2`) | **GEÇTİ** |
+| **3** | Rol A | `test_a2_self_modify.txt` | `[06]` baytı `C0` ile ezilir (`21FF → C0FF`), `HALT at 06` (`R1=01`) | Kendi kendini değiştiren kod, `Cxxx` HALT | **GEÇTİ** |
+| **4** | Rol B | `test_b1_loop_twos_comp.txt` | `1+2+3+4+5=15` (`R2=0F`, `[F0]=0F`); `7F+01=80` (`-128`, trace `OVERFLOW`) | `BRXY` döngü, `5RST` işaretli taşma izi | **GEÇTİ** |
+| **5** | Rol B | `test_b2_bitwise_rot_wrap.txt` | `FE→00` wrap; `A5\|3C=BD`, `A5&3C=24`, `A5^3C=99`, `ROT 3→B4`, `OUT=B4` | `40RS`, `7/8/9RST`, `AR0X`, `PC` wrap-around | **GEÇTİ** |
+| **6** | Rol C | `test_c1_float8_ops.txt` | `1.5+1.25=2.75 (6B)`, `2.5+0.125→2.5 (6A)`, `2.5+(-2.5)=0`, underflow `0` | `6RST` toplama, kesme, iptal, underflow, `FR03` | **GEÇTİ** |
+| **7** | Rol C | `test_c2_float_overflow.txt` | `78 (4.0) + 78 (4.0) = 8.0 (exp=4 > 3)` → `FLOAT OVERFLOW at 04` | `6RST` üst taşma tespiti (`FloatOverflowError`) | **GEÇTİ** |
+| **8** | Edge | `test_err_step_limit.txt` | `00: B000` sonsuz döngüsü → `1000` adımda `STEP LIMIT REACHED at 00` | Adım sınırı koruması | **GEÇTİ** |
+| **9** | Edge | `test_err_invalid_op.txt` | `02: 0000` → `INVALID INSTRUCTION at 02`, `R1=05` korunur | Geçersiz `0xxx` opcode tespiti | **GEÇTİ** |
+| **10** | Edge | `test_start_offset.txt` | `--start 20`: `R1=2A`, `OUT=42`, `C999` → `HALT at 24` | `--start XY` ve `Cxxx` HALT | **GEÇTİ** |
+| **11** | Edge | `test_err_bad_file.txt` | Satır `3, 4, 5, 6, 7` hatalarının tümü tek seferde raporlanır; bellek değişmez | Çok satırlı yükleyici doğrulaması | **GEÇTİ** |
 
 ---
 
 ## 5. Karşılaşılan Zorluklar ve Çözümler
 
-1. **8-Bit Kayan Noktalı Sayılarda Hassasiyet Kaybı:** İlk prototipte Python `float` değerleriyle yapılan ara hesaplamalar, sınır durumlarında (özellikle negatif küçük üslerde) ikili temsil uyuşmazlığı riski taşımaktaydı. **Çözüm:** `float8.py` içinde tamamen `fractions.Fraction` tabanlı kesin kesirli aritmetiğe geçilerek ara adımdaki yuvarlama belirsizliği ortadan kaldırıldı.
-2. **Dairesel Sağa Döndürme (`AR0X`) ve Yüksek `X` Değerleri:** `X` değerinin `8`'den büyük (`0x8`–`0xF`) olması durumunda standart kaydırma operatörleri hatalı sonuç verebilmekteydi. **Çözüm:** Dönüş sayısı `k = x % 8` ile indirgenerek `((val >> k) | (val << (8 - k))) & 0xFF` formülü kullanıldı.
-3. **Koşullu Dallanmada `PC` Güncelleme Zamanlaması:** `PC` değerinin komut çalıştırıldıktan sonra mı yoksa Fetch aşamasında mı artırılacağı, `BRXY` çalıştığında hedef adresi etkileyen kritik bir noktadır. **Çözüm:** Gerçek donanım akışına uygun şekilde `PC`, Fetch aşamasında 2 artırıldı; böylece `BRXY` koşulu sağlandığında `PC = XY` ataması üzerine ek bir `+2` gelmesi engellendi.
-4. **Hatalı Biçimli Komutların Sessizce Çalışması:** Örneğin `4123` (ikinci nibble `0` değil) veya `C001` komutlarının yok sayılması yerine tespit edilmesi gerekiyordu. **Çözüm:** Decode aşamasında sabit sıfır alanları doğrulanarak geçersiz tüm desenlerin `INVALID INSTRUCTION` üretmesi sağlandı.
+1. **Float8 Aritmetiğinde Saf Bit/Tam Sayı Normalizasyonu:** Python `float` kullanmadan farklı üslere sahip iki 4-bit mantisi toplamak, özellikle sağa kaydırarak hizalama yapıldığında küçük sayının alt bitlerinin erken kaybolmasına yol açabiliyordu. **Çözüm:** Her iki mantisi büyük üsse sağa kaydırmak yerine, ortak en küçük üsse (`min(exp_a, exp_b)`) **sola kaydırarak (`<<`)** tam kesinlikte topladık; kesme işlemini yalnızca son `encode_float8` adımında `.bit_length()` ile tek noktada uyguladık.
+2. **İkiye Tümleyen İşaretli Taşmanın Yürütmeyi Durdurmadan Raporlanması:** `5RST` sonucunda `carry` oluşması tek başına işaretli taşma anlamına gelmez (ör. `-1 + 1 = 0` carry üretir ama taşma değildir). **Çözüm:** İşaretli taşmayı `((a ^ res) & (b ^ res) & 0x80) != 0` bit formülüyle tespit ederek yalnızca `--trace` çıktısına `(OVERFLOW)` olarak ekledik.
+3. **Kendi Kendini Değiştiren Kod ve `Changed Memory` Takibi:** Başlangıç bellek görüntüsü yanlış zamanda alınırsa yüklenen programın tamamı "değişen bellek" gibi görünüyordu. **Çözüm:** İlk `snapshot()` program belleğe yüklendikten sonra, CPU ilk adımı yürütmeden hemen önce alındı; böylece yalnızca yürütme sırasında `3RXY` veya `ER0S` ile değiştirilen hücreler raporlandı.
+4. **Hatalı Program Dosyasında Tüm Hataların Bildirilmesi:** İlk satır hatasında istisna fırlatmak kullanıcıya dosyadaki diğer biçim hatalarını gizliyordu. **Çözüm:** `load_program_text()` tüm satırları tarayıp hataları bir listede topladıktan sonra tek bir `ProgramLoadError` üretir ve hata varsa belleğe hiç yazmaz.
 
 ---
 
 ## 6. Sonuç
 
-Bu projede Brookshear Ek C Vole makine dili mimarisi, temiz ve modüler bir Python 3 tasarımıyla başarıyla simüle edilmiştir. Bellek yönetimi, işlemci komut döngüsü, ikiye tümleyen ve Excess-4 kayan noktalı aritmetik ile güvenlik sınırları (PC wrap-around, 1000 adım limiti, `INVALID INSTRUCTION`) hem birim testleri hem de elle hesaplanmış uçtan uca senaryolarla doğrulanmıştır. Tasarımın modüler yapısı, ders yönergesinde belirtilen `D`, `E` ve `F` genişletilmiş komutlarının mimariye minimum değişiklikle entegre edilmesine imkân tanımaktadır.
+Bu projede COE101 Vole makine dili simülatörü; paylaşımlı 256 baytlık bellek, 15 opcode'luk (`1`–`F`) CPU çekirdeği, saf bit/tam sayı tabanlı Excess-4 float8 aritmetiği, katı çok satırlı program yükleyici ve detaylı izleme/raporlama araçlarıyla eksiksiz olarak gerçekleştirilmiştir. `python3 tests/run_tests.py` altında çalışan 11 program testi ve 31 birim testinin tamamı başarıyla geçmektedir.

@@ -20,13 +20,13 @@
 
 ## 2. Kim Ne Yaptı?
 
-| Rol | Üye | Dosyalar | Sorumluluk |
-| :--- | :--- | :--- | :--- |
-| A · Bellek ve yükleyici | Mustafa Erkam Genç | `memory.py`, `vole.py` | Bellek, dosya okuma ve hata mesajları, `--start`, final durum çıktısı, opcode 1, 2, 3, D, E, F |
-| B · CPU çekirdeği | Mustafa Erkam Genç | `cpu.py` | Kaydediciler, döngü, disassembler, trace, opcode 4, 5, 7, 8, 9, A, B, C, geçersiz opcode, adım sınırı |
-| C · Kayan nokta ve test | Fatih Yasin Cengiz | `float8.py`, `tests/` | Float8 kodlama/çözme, opcode 6, taşma, otomatik test koşucu, test raporu |
+| Rol | Atanan üye | Dosyalar |
+| :--- | :--- | :--- |
+| A · Bellek ve yükleyici | Mustafa Erkam Genç | `memory.py`, `vole.py` |
+| B · CPU çekirdeği | Mustafa Erkam Genç | `cpu.py` |
+| C · Kayan nokta ve test | Fatih Yasin Cengiz | `float8.py`, `tests/` |
 
-Takım iki kişi olduğu için A ve B rolleri aynı üyede toplanmıştır. Ayrıntılı tarih/saat/commit tablosu *Katkı Kaydı* belgesindedir.
+**Gerçek katkı ve yapay zekâ beyanı:** Kodun, testlerin ve belgelerin tamamı Mustafa Erkam Genç tarafından yapay zekâ araçlarıyla (Google Antigravity/Gemini, Claude) üretilmiştir. Fatih Yasin Cengiz'in kod katkısı yoktur; takım videosuna ve sözlü kontrole katılacaktır. Ayrıntılar DIR formlarında ve Katkı Kaydı'ndadır. Takım iki kişidir.
 
 ## 3. Testler
 
@@ -40,10 +40,10 @@ Takım iki kişi olduğu için A ve B rolleri aynı üyede toplanmıştır. Ayr�
 | Rol C | `test_c1_float8_ops`, `test_c2_float_overflow` | 1.5+1.25 = 2.75, kesme, sıfıra iptal, alt taşma, FLOAT OVERFLOW |
 | Kenar durumlar | `test_err_*`, `test_start_offset` | Sonsuz döngü, opcode 0, `--start 20`, çok satırlı hata |
 
-## 4. Çözülen Sorunlar
+## 4. Tasarım Notları
 
-1. **Float hizalamasında bit kaybı:** Mantisi büyük üsse sağa kaydırmak, toplamadan önce bit kaybettiriyordu. Küçük üsse sola kaydırıp tam sonucu topladık; kesmeyi yalnızca normalize adımında tek yerde yaptık.
-2. **Taşma ile elde karıştırması:** `-1 + 1` elde üretir ama taşma değildir. İşaret bitlerine bakan XOR formülüne geçtik.
-3. **Değişen bellek raporu:** Bellek görüntüsü program yüklenmeden alınınca bütün program "değişmiş" görünüyordu. Görüntüyü yüklemeden sonra, ilk adımdan önce aldık.
-4. **Tüm hataların bildirilmesi:** İlk hatada durmak diğer hataları gizliyordu. Hatalar listede toplanıp tek seferde raporlanıyor; hata varsa belleğe yazılmıyor.
-5. **Çıktı biçimi:** Değerler doğru olduğu hâlde trace ve final durum düzeni ders videosundan farklıydı. Çıktı videodaki sütun düzenine getirildi ve 3 ders örneği test koşucuya eklendi.
+1. **Float hizalaması:** Mantisler küçük üsse sola kaydırılarak tam toplanır; kesme yalnızca normalize adımında yapılır, böylece toplamadan önce bit kaybı olmaz.
+2. **Taşma tespiti:** `-1 + 1` elde üretir ama taşma değildir; bu yüzden işaret bitlerine bakan XOR formülü kullanılır.
+3. **Değişen bellek raporu:** Bellek görüntüsü program yüklendikten sonra, ilk adımdan önce alınır; böylece yalnızca çalışma sırasında değişen hücreler raporlanır.
+4. **Tüm hataların bildirilmesi:** Hatalar listede toplanıp tek seferde raporlanır; hata varsa belleğe yazılmaz.
+5. **Çıktı biçimi:** İlk sürümde değerler doğru olduğu hâlde trace ve final durum düzeni ders videosundan farklıydı; çıktı videodaki düzene getirildi ve 3 ders örneği test koşucuya eklendi.

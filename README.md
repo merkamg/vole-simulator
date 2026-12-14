@@ -123,8 +123,14 @@ python3 tests/run_tests.py
 
 ## Takım Rolleri
 
-| Rol | Ad Soyad & Öğrenci No | Sorumlu Olduğu Modüller | Temel Görevler |
-| :---: | :--- | :--- | :--- |
+| Rol | Atanan Üye | Modüller |
+| :---: | :--- | :--- |
+| **A & B** | Mustafa Erkam Genç (`230611020`) | `memory.py`, `vole.py`, `cpu.py` |
+| **C** | Fatih Yasin Cengiz (`230611025`) | `float8.py`, `tests/` |
+
+Kod, testler ve belgeler Mustafa Erkam Genç tarafından yapay zekâ araçlarıyla üretilmiştir; ayrıntılar `docs/` altındaki DIR formlarında ve katkı kaydındadır.
+
+---: | :--- | :--- | :--- |
 | **Rol A & B** | Mustafa Erkam Genç (`230611020`) | `memory.py`, `vole.py`, `cpu.py`, `tests/programs/test_a*.txt`, `tests/programs/test_b*.txt` | 256 bayt RAM, katı çok satırlı program yükleyici, CLI (`--trace`, `--start`, `--step-limit`), Fetch–Decode–Execute motoru, `disassemble()`, `1`–`F` opcode'ları, `5RST` taşma izi, `PC` wrap-around ve 1000 adım sınırı |
 | **Rol C & Doğrulama** | Fatih Yasin Cengiz (`230611025`) | `float8.py`, `tests/test_float8.py`, `tests/test_vole.py`, `tests/run_tests.py`, `tests/programs/test_c*.txt`, `docs/` | Saf bit/tam sayı Excess-4 float8 aritmetiği, otomatik test koşucu (`run_tests.py`), birim/entegrasyon testleri, rapor, katkı kaydı, video senaryosu ve DIR belgeleri |
 

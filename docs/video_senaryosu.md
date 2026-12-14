@@ -17,6 +17,8 @@
 
 ---
 
+> **Not:** Kod yapay zekâ araçlarıyla üretildi (DIR formlarında beyan edildi). Videoda "ben yazdım" yerine modülün nasıl çalıştığını kendi cümlelerinizle anlatın; "düzelttiğim hata" kısmında gerçekten bildiğiniz bir sorunu (ör. çıktı biçiminin ders videosuna uydurulması) söyleyin.
+
 ## Özet Zaman Planı
 
 | Zaman Aralığı | Süre | Bölüm | Anlatıcı (Kamerada) |

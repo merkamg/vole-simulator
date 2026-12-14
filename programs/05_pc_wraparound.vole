@@ -1,0 +1,12 @@
+# Test 05: PC Wrap-Around Past 0xFF back to 0x00
+# Step 1 (00): R1(0)==R0(0) -> jump to 06
+# Step 2 (06): R0==R0 -> jump to FE
+# Step 3 (FE): R1 = 0x11, PC wraps (0xFE + 2) & 0xFF = 0x00
+# Step 4 (00): R1(0x11)!=R0(0) -> fall through to 02
+# Step 5 (02): R2 = 0x42
+# Step 6 (04): HALT
+00: B106
+02: 2242
+04: C000
+06: B0FE
+FE: 2111

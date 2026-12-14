@@ -1,0 +1,14 @@
+# Test 03: Bitwise Operations (OR, AND, XOR), Copy (40RS), Rotate (AR0X)
+# R1 = 0xA5 (10100101), R2 = 0x3C (00111100)
+# R3 = R1 | R2 = 0xBD
+# R4 = R1 & R2 = 0x24
+# R5 = R1 ^ R2 = 0x99
+# R6 = copy(R1) = 0xA5 -> rotate right 3 -> 0xB4
+00: 21A5
+02: 223C
+04: 7312
+06: 8412
+08: 9512
+0A: 4016
+0C: A603
+0E: C000

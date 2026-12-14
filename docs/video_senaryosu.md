@@ -71,13 +71,12 @@
 
 ```bash
 # --- A) 3 Public Sample Program ---
-# 1. PDF örneği (5 + 7 = 12) --trace ile canlı izleme
-python3 vole.py tests/programs/sample_pdf_add.txt --trace
+# 1. Toplama örneği (5 + 7 = 12) --trace ile canlı izleme
+python3 vole.py samples/sample1_add.txt --trace
 
 # 2. ve 3. Ders tarafından paylaşılan diğer 2 public sample program
-# ÇEKİMDEN ÖNCE: Blackboard'dan indirip tests/programs/ altına bu adlarla kaydedin
-python3 vole.py tests/programs/public_sample_2.txt
-python3 vole.py tests/programs/public_sample_3.txt
+python3 vole.py samples/sample2_output.txt
+python3 vole.py samples/sample3_errors.txt
 
 # --- B) Kendi Yazdığımız Testlerden En Az 3 Tanesi ---
 # 1. Rol A: Dolaylı LOAD/STORE (D/E) ve OUTPUT modları (0/1/2)
@@ -92,15 +91,15 @@ python3 vole.py tests/programs/test_c1_float8_ops.txt
 # (Opsiyonel hızlı ek: Float8 taşma veya kendi kendini değiştiren kod)
 python3 vole.py tests/programs/test_c2_float_overflow.txt
 
-# --- C) Tüm Otomatik Test Paketi (11 program + 31 unittest) ---
+# --- C) Tüm Otomatik Test Paketi (14 program + 31 unittest) ---
 python3 tests/run_tests.py
 ```
 
 - **Anlatım İpuçları:**
-  - `sample_pdf_add.txt --trace` çalışırken her adımın `PC`, `IR`, disassembly, `OUT=12` ve `Changed Memory: [80] = 0C` çıktısını işaret edin.
+  - `sample1_add.txt --trace` çalışırken her adımın `PC`, `IR`, disassembly, `output: 12` ve `Changed memory: [80]=0C` çıktısını işaret edin.
   - `test_a1_indirect_def.txt --trace` çıktısında `D301`, `E302` ve `41 / 65 / A / -2` çıktısını vurgulayın.
   - `test_c1_float8_ops.txt` çıktısında `2.75`, `2.5` (kesme), `0` (iptal) ve `0` (underflow) değerlerini gösterin.
-  - `python3 tests/run_tests.py` sonunda `Program suite: 11/11 passed, 0 failed` ve `Ran 31 tests ... OK` satırlarını gösterin.
+  - `python3 tests/run_tests.py` sonunda `Program suite: 14/14 passed, 0 failed` ve `Ran 31 tests ... OK` satırlarını gösterin.
 
 ---
 
@@ -111,7 +110,7 @@ python3 tests/run_tests.py
   ```
 - **Konuşma İpuçları:**
   - "Burada `git log` çıktımızda her ekip üyesinin kendi modüllerine ve testlerine yaptığı düzenli commit'leri görebilirsiniz."
-  - "Tüm COE101 gereksinimlerini karşılayan, 11 program ve 31 birim testinin tamamından geçen Vole simülatörümüzü dinlediğiniz için teşekkür ederiz."
+  - "Tüm COE101 gereksinimlerini karşılayan, 14 program ve 31 birim testinin tamamından geçen Vole simülatörümüzü dinlediğiniz için teşekkür ederiz."
 
 ---
 
@@ -119,6 +118,6 @@ python3 tests/run_tests.py
 - [ ] Ekran paylaşımı + kamera kaydı açık; iki takım üyesi (Mustafa Erkam Genç ve Fatih Yasin Cengiz) kendi bölümlerinde kamerada görünüyor.
 - [ ] Terminal yazı boyutu en az 16pt ve ekran kaydı program çalıştırma sırasında **kesintisiz**.
 - [ ] 3 public sample program + en az 3 kendi testimiz (`--trace` dâhil) çekimden önce denendi.
-- [ ] `python3 tests/run_tests.py` çıktısı `11/11 passed` ve `Ran 31 tests ... OK` veriyor.
+- [ ] `python3 tests/run_tests.py` çıktısı `14/14 passed` ve `Ran 31 tests ... OK` veriyor.
 - [ ] `git log` çıktısı tüm takım üyelerinin gerçek commit'lerini gösteriyor.
 - [ ] Toplam süre **8:00** altında (hedef: `7:15 – 7:45`).

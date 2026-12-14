@@ -15,6 +15,7 @@ from memory import Memory, ProgramLoadError
 from vole import run_program_file
 
 PROGRAMS_DIR = Path(__file__).resolve().parent / "programs"
+SAMPLES_DIR = ROOT_DIR / "samples"
 
 
 @dataclass(frozen=True)
@@ -29,9 +30,38 @@ class ExpectedCase:
     expected_registers: tuple[tuple[int, int], ...] = ()
     expected_changed_memory: tuple[tuple[int, int], ...] | None = None
     expect_load_error_lines: tuple[int, ...] | None = None
+    folder: str = "programs"
 
 
 CASES: list[ExpectedCase] = [
+    # Course public samples (expected results taken from Vole_Expected_Output.mp4)
+    ExpectedCase(
+        name="Public Sample 1 (add, --trace)",
+        role="Public",
+        filename="sample1_add.txt",
+        folder="samples",
+        expected_stop_pc=0x0A,
+        expected_outputs=("12",),
+        expected_registers=((0, 0x05), (1, 0x07), (2, 0x0C)),
+        expected_changed_memory=((0x80, 0x0C),),
+    ),
+    ExpectedCase(
+        name="Public Sample 2 (float + 4 output modes)",
+        role="Public",
+        filename="sample2_output.txt",
+        folder="samples",
+        expected_stop_pc=0x16,
+        expected_outputs=("1.5", "5C", "H", "i", "-10"),
+        expected_registers=((1, 0x48), (2, 0x58), (3, 0x5C), (4, 0x48), (5, 0x69), (6, 0xF6)),
+        expected_changed_memory=(),
+    ),
+    ExpectedCase(
+        name="Public Sample 3 (two bad lines)",
+        role="Public",
+        filename="sample3_errors.txt",
+        folder="samples",
+        expect_load_error_lines=(4, 5),
+    ),
     ExpectedCase(
         name="PDF Sample (5 + 7 -> 12)",
         role="Sample",
@@ -142,7 +172,7 @@ def run_expected_cases() -> tuple[int, int]:
     print("VOLE SIMULATOR AUTOMATIC TEST RUNNER")
     print("=" * 72)
     for idx, case in enumerate(CASES, start=1):
-        path = PROGRAMS_DIR / case.filename
+        path = (SAMPLES_DIR if case.folder == "samples" else PROGRAMS_DIR) / case.filename
         errors: list[str] = []
         if case.expect_load_error_lines is not None:
             mem = Memory()

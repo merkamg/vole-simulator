@@ -90,7 +90,8 @@ def disassemble(instruction: int) -> str:
     if op == 0xE:
         return f"STORE [R{n3:X}] <- R{n1:X}"
     if op == 0xF:
-        return f"OUT R{n1:X} (mode {n3:X})"
+        mode_names = {0: "hex", 1: "signed", 2: "char", 3: "float"}
+        return f"OUT R{n1:X} as {mode_names.get(n3, f'mode {n3:X}')}"
     return "INVALID"
 
 
@@ -248,14 +249,14 @@ class CPU:
             # BRXY: JUMP to XY if register R (n1) equals register 0
             if self.registers[n1] == self.registers[0]:
                 self.pc = xy
-                changes = f"PC={xy:02X} (taken)"
+                changes = f"PC={xy:02X} (jump)"
             else:
-                changes = "not taken"
+                changes = "no jump"
 
         elif op == 0xC:
             # Cxxx: HALT execution regardless of operand digits
             self.halted = True
-            changes = "HALT"
+            changes = ""
 
         elif op == 0xD:
             # DR0S: LOAD register R (n1) indirectly from memory cell addressed by register S (n3)
@@ -266,7 +267,7 @@ class CPU:
             addr = self.registers[n3] & 0xFF
             val = self.memory.read(addr) & 0xFF
             self.registers[n1] = val
-            changes = f"R{n1:X}={val:02X} (from [{addr:02X}])"
+            changes = f"R{n1:X}={val:02X}"
 
         elif op == 0xE:
             # ER0S: STORE register R (n1) indirectly to memory cell addressed by register S (n3)
@@ -297,7 +298,7 @@ class CPU:
                 out = format_float8_value(val)
             self.outputs.append(out)
             entry_output = out
-            changes = f"OUT={out!r}" if n3 == 2 else f"OUT={out}"
+            changes = f"output: {out}"
 
         else:
             raise InvalidInstructionError(f"INVALID INSTRUCTION at PC={pc_before:02X}")

@@ -20,6 +20,7 @@ __all__ = [
     "ExecutionResult",
     "parse_start_pc",
     "format_result",
+    "format_load_errors",
     "run_program_text",
     "run_program_file",
     "main",
@@ -40,54 +41,48 @@ def format_result(
     result: ExecutionResult,
     include_trace: bool = False,
 ) -> str:
-    """Format an ``ExecutionResult`` into OUTPUT, optional TRACE, and FINAL STATE sections."""
-    sections: list[str] = []
+    """Format a run as OUTPUT, optional TRACE and FINAL STATE (layout of the course video)."""
+    lines: list[str] = []
 
-    # 1. OUTPUT section
-    output_lines: list[str] = ["OUTPUT:"]
-    if result.outputs:
-        output_lines.extend(str(line) for line in result.outputs)
-    else:
-        output_lines.append("(none)")
-    sections.append("\n".join(output_lines))
+    # 1. OUTPUT: one line per F instruction
+    lines.append("OUTPUT:")
+    for out in result.outputs:
+        lines.append(f"  {out}")
 
-    # 2. TRACE section (only when requested via --trace)
+    # 2. TRACE: step, PC, IR, disassembly, effect (only with --trace)
     if include_trace:
-        trace_lines: list[str] = ["TRACE:"]
-        if result.trace:
-            for entry in result.trace:
-                trace_lines.append(
-                    f"Step {entry.step:4d} | PC={entry.pc_before:02X} | "
-                    f"IR={entry.ir:04X} | {entry.disasm:<22s} | {entry.changes}"
-                )
-        else:
-            trace_lines.append("(none)")
-        sections.append("\n".join(trace_lines))
+        lines.append("TRACE:")
+        lines.append(f"  STEP PC IR    {'INSTRUCTION':<21}  EFFECT")
+        for entry in result.trace:
+            row = (
+                f"  {entry.step:>4} {entry.pc_before:02X} {entry.ir:04X}  "
+                f"{entry.disasm:<21}  {entry.changes}"
+            )
+            lines.append(row.rstrip())
 
-    # 3. FINAL STATE section
-    state_lines: list[str] = [
-        "FINAL STATE:",
-        f"Status: {result.status} at PC={result.stop_pc:02X}",
-        "Registers:",
-    ]
+    # 3. FINAL STATE: why/where it stopped, 16 registers, changed memory
+    lines.append("FINAL STATE:")
+    lines.append(f"  {result.status} at PC={result.stop_pc:02X} after {result.steps} steps")
     regs = result.final_registers
-    for row_start in range(0, 16, 4):
-        row = "  ".join(
-            f"R{reg_idx:X}={regs[reg_idx] & 0xFF:02X}"
-            for reg_idx in range(row_start, row_start + 4)
+    for row_start in (0, 8):
+        lines.append(
+            "  " + " ".join(f"R{i:X}={regs[i] & 0xFF:02X}" for i in range(row_start, row_start + 8))
         )
-        state_lines.append(f"  {row}")
-
-    state_lines.append("Changed Memory:")
     if result.changed_memory:
-        for addr, val in result.changed_memory:
-            state_lines.append(f"  [{addr:02X}] = {val:02X}")
+        cells = " ".join(f"[{addr:02X}]={val:02X}" for addr, val in result.changed_memory)
     else:
-        state_lines.append("  (none)")
+        cells = "none"
+    lines.append(f"  Changed memory: {cells}")
 
-    sections.append("\n".join(state_lines))
+    return "\n".join(lines)
 
-    return "\n\n".join(sections)
+
+def format_load_errors(exc: ProgramLoadError) -> str:
+    """Format loader errors: every bad line with its line number, then a summary."""
+    lines = ["LOAD ERRORS:"]
+    lines.extend(f"  Line {line_no}: {msg}" for line_no, msg in exc.errors)
+    lines.append(f"{len(exc.errors)} error(s) found. Program not run.")
+    return "\n".join(lines)
 
 
 def run_program_text(
@@ -167,7 +162,7 @@ def main(argv: list[str] | None = None) -> int:
             step_limit=args.step_limit,
         )
     except ProgramLoadError as exc:
-        print(f"Error loading program:\n{exc}", file=sys.stderr)
+        print(format_load_errors(exc))
         return 1
     except OSError as exc:
         print(f"Error reading file {args.program!r}: {exc}", file=sys.stderr)

@@ -177,13 +177,13 @@ class TestVoleSpecPrograms(unittest.TestCase):
         self.assertNotIn("TRACE:", proc.stdout)
         self.assertIn("FINAL STATE:", proc.stdout)
         self.assertIn("HALT at PC=0A", proc.stdout)
-        self.assertIn("[80] = 0C", proc.stdout)
+        self.assertIn("Changed memory: [80]=0C", proc.stdout)
 
     def test_disassembler_all_opcodes(self) -> None:
         self.assertEqual(disassemble(0x5201), "ADD R2 <- R0 + R1")
         self.assertEqual(disassemble(0xD301), "LOAD R3 <- [R1]")
         self.assertEqual(disassemble(0xE302), "STORE [R2] <- R3")
-        self.assertEqual(disassemble(0xF201), "OUT R2 (mode 1)")
+        self.assertEqual(disassemble(0xF201), "OUT R2 as signed")
         self.assertEqual(disassemble(0xC123), "HALT")
         self.assertEqual(disassemble(0x0000), "INVALID")
 

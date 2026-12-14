@@ -112,4 +112,4 @@ Sözlü sınavdan önce her modülün ne yaptığını 1 dakikada hatırlamak i�
 | 3 | `04` | `5201` | `ADD R2 <- R0 + R1` | `R2 = 05 + 07 = 0C` | `06` |
 | 4 | `06` | `3280` | `STORE [80] <- R2` | `MEM[80] = 0C` | `08` |
 | 5 | `08` | `F201` | `OUT R2 (mode 1)` | `OUTPUT: 12` (`0x0C = +12`) | `0A` |
-| 6 | `0A` | `C000` | `HALT` | `Status: HALT at PC=0A` | `0C` *(durdu)* |
+| 6 | `0A` | `C000` | `HALT` | `HALT at PC=0A after 6 steps` | `0C` *(durdu)* |

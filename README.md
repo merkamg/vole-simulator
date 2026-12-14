@@ -16,8 +16,9 @@ vole-simulator/
 ├── cpu.py                            # Vole CPU (R0-RF, PC, IR), disassembler ve 1-F komut yürütme motoru
 ├── float8.py                         # Saf bit/tam sayı işlemlerle 8-bit Excess-4 kayan noktalı aritmetik
 ├── vole.py                           # CLI giriş noktası (--trace, --start, --step-limit) ve çıktı biçimlendirici
+├── samples/                          # Dersin 3 public örneği (sample1_add, sample2_output, sample3_errors)
 ├── tests/                            # Otomatik program ve birim test paketi
-│   ├── run_tests.py                  # Ana test çalıştırıcı (11 program testi + 31 unittest birim testi)
+│   ├── run_tests.py                  # Ana test çalıştırıcı (14 program testi + 31 unittest birim testi)
 │   ├── test_float8.py                # float8.py birim testleri (decode, encode, add, truncation, overflow/underflow)
 │   ├── test_vole.py                  # memory.py, cpu.py ve vole.py CLI/entegrasyon birim testleri
 │   └── programs/                     # Vole makine dili test programları (11 adet .txt)
@@ -74,7 +75,7 @@ python3 vole.py tests/programs/test_start_offset.txt --start 20 --trace
 
 ### Otomatik Test Paketi
 
-Tüm program testlerini (**11 program testi**) ve birim testlerini (**31 `unittest` testi**) tek komutla çalıştırmak için:
+Tüm program testlerini (**14 program testi**: 3 ders örneği + 11 kendi testimiz) ve birim testlerini (**31 `unittest` testi**) tek komutla çalıştırmak için:
 
 ```bash
 python3 tests/run_tests.py
@@ -112,7 +113,7 @@ python3 tests/run_tests.py
 - **Geçersiz Komut (`INVALID INSTRUCTION at PC=XY`):** `0xxx` opcode'ları ile sabit sıfır nibble kuralını (`40RS`, `AR0X`, `DR0S`, `ER0S`, `FR0X`) veya geçerli `F` mod aralığını (`X ∈ {0,1,2,3}`) ihlal eden komutlar yürütmeyi `INVALID INSTRUCTION` durumuyla durdurur.
 - **İkiye Tümleyen Toplama ve Taşma (`5RST`):** Sonuç `(a + b) & 0xFF` olarak saklanır. İşaretli taşma (`((a ^ res) & (b ^ res) & 0x80) != 0`) oluştuğunda yürütme **durmaz**, ancak `--trace` çıktısında `(OVERFLOW)` etiketiyle bildirilir.
 - **Saf Bit/Tam Sayı Float8 Aritmetiği (`6RST`):** `float8.py` içinde çözme, hizalama (`<<`), işaretli tam sayı toplama, normalize etme (`.bit_length()`, `>>`/`<<`) ve kesme (truncation — yuvarlama yok) işlemleri **yalnızca saf bit ve tam sayı işlemleriyle** yapılır. Normalize üs `exp > 3` olursa yürütme `FLOAT OVERFLOW` ile durur; `exp < -4` olursa sonuç `0x00` (underflow) olur. Python `float` yalnızca `F` komutu `X=3` modunda değeri ekrana biçimlendirmek için kullanılır.
-- **Sonsuz Döngü Koruması (`1000` Adım):** Varsayılan `1000` adıma ulaşıldığında yürütme durdurulur ve `Status: STEP LIMIT REACHED at PC=XY` bildirilir.
+- **Sonsuz Döngü Koruması (`1000` Adım):** Varsayılan `1000` adıma ulaşıldığında yürütme durdurulur ve `STEP LIMIT REACHED at PC=XY` bildirilir.
 - **Katı Program Yükleyici (`ADDRESS: VALUE ; comment`):**
   - Her anlamlı satır `ADRES: DEĞER` biçiminde olmalıdır; `;` sonrası yorum, boş satırlar yok sayılır.
   - `ADRES` 1–2 hex hane (`00`–`FF`), `DEĞER` tek bir 2 haneli (1 bayt) veya 4 haneli (2 bayt, big-endian) hex token olmalıdır.

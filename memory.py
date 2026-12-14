@@ -102,7 +102,7 @@ class Memory:
 
             if ":" not in cleaned:
                 errors.append(
-                    (line_no, f"missing ':' separator in {cleaned!r}")
+                    (line_no, f"missing ':' in {cleaned!r}")
                 )
                 continue
 
@@ -130,7 +130,7 @@ class Memory:
                 )
 
             if line_problems:
-                errors.append((line_no, "; ".join(line_problems)))
+                errors.append((line_no, f"invalid hex value {cleaned!r}"))
                 continue
 
             assert addr_val is not None

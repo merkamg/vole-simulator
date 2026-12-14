@@ -19,28 +19,20 @@
 
 ## 2. Tarihli Katkı Günlüğü (Git Commit Referanslı)
 
-> **Not:** Proje, iki üyenin birlikte yürüttüğü ortak çalışma oturumlarında (pair programming) Mustafa Erkam Genç'in MacBook'u üzerinde geliştirildi. Bu nedenle `git log` çıktısında tüm commit'lerin yazarı **Mustafa Erkam Genç** olarak görünür. Aşağıdaki "Katkıda Bulunan" sütunu, her commit'teki işi hangi üyenin/üyelerin yaptığını gösterir.
+> **Not:** Proje, iki üyenin birlikte yürüttüğü ortak çalışma oturumlarında (pair programming) Mustafa Erkam Genç'in MacBook'u üzerinde geliştirildi. Bu nedenle `git log` çıktısında tüm commit'lerin yazarı **Mustafa Erkam Genç** olarak görünür. "Saat" sütununu her üye kendi harcadığı süreyle doldurmalıdır. Aşağıdaki "Katkıda Bulunan" sütunu, her commit'teki işi hangi üyenin/üyelerin yaptığını gösterir.
 
-| Tarih | Commit SHA | Commit'i Atan | Katkıda Bulunan | Değiştirilen Dosyalar | Yapılan İş / Kısa Açıklama |
-| :--- | :---: | :--- | :--- | :--- | :--- |
-| `14.12.2026` | `4f1cc6c` | Mustafa Erkam Genç | Mustafa Erkam Genç | `memory.py`, `.gitignore` | 256 bayt ana bellek ve hex program yükleyici altyapısı kuruldu. |
-| `14.12.2026` | `5ec08a4` | Mustafa Erkam Genç | Fatih Yasin Cengiz (Mustafa ile birlikte) | `float8.py`, `tests/test_float8.py` | 8-bit Excess-4 float8 modülü ve ilk birim testleri oluşturuldu. |
-| `14.12.2026` | `1baf088` | Mustafa Erkam Genç | Mustafa Erkam Genç | `cpu.py` | Vole CPU kayıtçıları (`R0`–`RF`), `PC`/`IR`, Fetch–Decode–Execute döngüsü ve `1`–`C` opcode'ları eklendi. |
-| `14.12.2026` | `707a1da` | Mustafa Erkam Genç | Mustafa Erkam Genç & Fatih Yasin Cengiz | `vole.py`, `tests/test_vole.py` | CLI çalıştırıcı, çıktı biçimlendirici ve ilk entegrasyon testleri eklendi. |
-| `14.12.2026` | `03dc9c3` | Mustafa Erkam Genç | Fatih Yasin Cengiz & Mustafa Erkam Genç | `README.md`, `docs/*.md` | README, 2–3 sayfalık rapor taslağı, katkı kaydı, video senaryosu ve DIR rehberi yazıldı. |
-| `14.12.2026` | `a5c95c8` | Mustafa Erkam Genç | Mustafa Erkam Genç & Fatih Yasin Cengiz | `memory.py`, `cpu.py`, `float8.py`, `vole.py`, `tests/`, `docs/` | COE101 PDF tam uyumu: saf bit/tam sayı `float8.py`, `D`/`E`/`F` opcode'ları, `Cxxx` HALT, `FLOAT OVERFLOW`, `STEP LIMIT REACHED`, `--trace`/`--start`, çok satırlı `ProgramLoadError`, `tests/run_tests.py` (11 program + 31 birim testi). |
-| `14.12.2026` | `a976980` | Mustafa Erkam Genç | Fatih Yasin Cengiz & Mustafa Erkam Genç | `docs/*.docx` | Teslim belgelerinin Word (`.docx`) sürümleri üretildi ve doğrulandı. |
-| `14.12.2026` | `b45185b` | Mustafa Erkam Genç | Mustafa Erkam Genç & Fatih Yasin Cengiz | `docs/DIR_*.md`, `docs/DIR_*.docx` | Takım üyesi bilgileri dolduruldu, bireysel DIR formları üretildi. |
-| `14.12.2026` | *(son commit)* | Mustafa Erkam Genç | Mustafa Erkam Genç & Fatih Yasin Cengiz | `docs/`, `README.md` | Katkı kaydı git geçmişiyle eşleştirildi, video senaryosu ve README teslim için son haline getirildi. |
-
---- | :--- | :---: | :--- | :--- |
-| `14.12.2026` | Mustafa Erkam Genç (`230611020`) | `4f1cc6c` | `memory.py`, `.gitignore` | 256 bayt ana bellek ve hex program yükleyici altyapısı kuruldu. |
-| `14.12.2026` | Fatih Yasin Cengiz (`230611025`) | `5ec08a4` | `float8.py`, `tests/test_float8.py` | 8-bit Excess-4 float8 modülü ve ilk birim testleri oluşturuldu. |
-| `14.12.2026` | Mustafa Erkam Genç (`230611020`) | `1baf088` | `cpu.py` | Vole CPU kayıtçıları (`R0`–`RF`), `PC`/`IR`, Fetch–Decode–Execute döngüsü ve `1`–`C` opcode'ları eklendi. |
-| `14.12.2026` | Mustafa Erkam Genç & Fatih Yasin Cengiz | `707a1da` | `vole.py`, `tests/test_vole.py` | CLI çalıştırıcı, çıktı biçimlendirici ve ilk entegrasyon testleri eklendi. |
-| `14.12.2026` | Fatih Yasin Cengiz (`230611025`) | `03dc9c3` | `README.md`, `docs/*.md` | README, 2–3 sayfalık rapor taslağı, katkı kaydı, video senaryosu ve DIR rehberi yazıldı. |
-| `14.12.2026` | Mustafa Erkam Genç & Fatih Yasin Cengiz | `a5c95c8` | `memory.py`, `cpu.py`, `float8.py`, `vole.py`, `tests/`, `docs/` | COE101 PDF tam uyumu: saf bit/tam sayı `float8.py`, `D`/`E`/`F` opcode'ları, `Cxxx` HALT, `FLOAT OVERFLOW`, `STEP LIMIT REACHED`, `--trace`/`--start`, çok satırlı `ProgramLoadError`, `tests/run_tests.py` (11 program + 31 birim testi). |
-| `14.12.2026` | Fatih Yasin Cengiz (`230611025`) | `a976980` | `docs/*.docx` | Teslim belgelerinin Word (`.docx`) sürümleri üretildi ve doğrulandı. |
+| Tarih | Commit SHA | Commit'i Atan | Katkıda Bulunan | Değiştirilen Dosyalar | Yapılan İş / Kısa Açıklama | Saat | Commit Linki |
+| :--- | :---: | :--- | :--- | :--- | :--- | :---: | :--- |
+| `14.12.2026` | `4f1cc6c` | Mustafa Erkam Genç | Mustafa Erkam Genç | `memory.py`, `.gitignore` | 256 bayt ana bellek ve hex program yükleyici altyapısı kuruldu. | ____ | [4f1cc6c](https://github.com/merkamg/vole-simulator/commit/4f1cc6c) |
+| `14.12.2026` | `5ec08a4` | Mustafa Erkam Genç | Fatih Yasin Cengiz (Mustafa ile birlikte) | `float8.py`, `tests/test_float8.py` | 8-bit Excess-4 float8 modülü ve ilk birim testleri oluşturuldu. | ____ | [5ec08a4](https://github.com/merkamg/vole-simulator/commit/5ec08a4) |
+| `14.12.2026` | `1baf088` | Mustafa Erkam Genç | Mustafa Erkam Genç | `cpu.py` | Vole CPU kayıtçıları (`R0`–`RF`), `PC`/`IR`, Fetch–Decode–Execute döngüsü ve `1`–`C` opcode'ları eklendi. | ____ | [1baf088](https://github.com/merkamg/vole-simulator/commit/1baf088) |
+| `14.12.2026` | `707a1da` | Mustafa Erkam Genç | Mustafa Erkam Genç & Fatih Yasin Cengiz | `vole.py`, `tests/test_vole.py` | CLI çalıştırıcı, çıktı biçimlendirici ve ilk entegrasyon testleri eklendi. | ____ | [707a1da](https://github.com/merkamg/vole-simulator/commit/707a1da) |
+| `14.12.2026` | `03dc9c3` | Mustafa Erkam Genç | Fatih Yasin Cengiz & Mustafa Erkam Genç | `README.md`, `docs/*.md` | README, 2–3 sayfalık rapor taslağı, katkı kaydı, video senaryosu ve DIR rehberi yazıldı. | ____ | [03dc9c3](https://github.com/merkamg/vole-simulator/commit/03dc9c3) |
+| `14.12.2026` | `a5c95c8` | Mustafa Erkam Genç | Mustafa Erkam Genç & Fatih Yasin Cengiz | `memory.py`, `cpu.py`, `float8.py`, `vole.py`, `tests/`, `docs/` | COE101 PDF tam uyumu: saf bit/tam sayı `float8.py`, `D`/`E`/`F` opcode'ları, `Cxxx` HALT, `FLOAT OVERFLOW`, `STEP LIMIT REACHED`, `--trace`/`--start`, çok satırlı `ProgramLoadError`, `tests/run_tests.py` (11 program + 31 birim testi). | ____ | [a5c95c8](https://github.com/merkamg/vole-simulator/commit/a5c95c8) |
+| `14.12.2026` | `a976980` | Mustafa Erkam Genç | Fatih Yasin Cengiz & Mustafa Erkam Genç | `docs/*.docx` | Teslim belgelerinin Word (`.docx`) sürümleri üretildi ve doğrulandı. | ____ | [a976980](https://github.com/merkamg/vole-simulator/commit/a976980) |
+| `14.12.2026` | `b45185b` | Mustafa Erkam Genç | Mustafa Erkam Genç & Fatih Yasin Cengiz | `docs/DIR_*.md`, `docs/DIR_*.docx` | Takım üyesi bilgileri dolduruldu, bireysel DIR formları üretildi. | ____ | [b45185b](https://github.com/merkamg/vole-simulator/commit/b45185b) |
+| `14.12.2026` | `80a8d43` | Mustafa Erkam Genç | Mustafa Erkam Genç & Fatih Yasin Cengiz | `docs/`, `README.md` | Katkı kaydı git geçmişiyle eşleştirildi, video senaryosu ve README teslim için son haline getirildi. | ____ | [80a8d43](https://github.com/merkamg/vole-simulator/commit/80a8d43) |
+| `14.12.2026` | *(bu commit)* | Mustafa Erkam Genç | Mustafa Erkam Genç & Fatih Yasin Cengiz | `vole.py`, `cpu.py`, `memory.py`, `samples/`, `tests/`, `docs/` | Çıktı biçimi ders videosuyla (Vole_Expected_Output.mp4) birebir eşleştirildi; 3 public örnek `samples/` klasörüne ve test koşucuya eklendi (14/14). | ____ | *(GitHub'da görünür)* |
 
 ---
 
@@ -52,7 +44,7 @@
   - Fetch–Decode–Execute ve `(PC + 2) & 0xFF` wrap-around, `disassemble()`, `1`–`F` tüm opcode'lar (`DR0S`, `ER0S`, `FR0X`), `5RST` işaretli taşma izi, `Cxxx` HALT, `INVALID INSTRUCTION` ve 1000 adım sınırı.
 - **Fatih Yasin Cengiz (`230611025`) — `float8.py`, `tests/`, `docs/`:**
   - Saf bit ve tam sayı işlemleriyle `S EEE MMMM` çözme, en küçük üsse `<<` hizalama, işaretli toplama, `.bit_length()` normalizasyon ve kesme (truncation), `exp > 3` `FLOAT OVERFLOW` / `exp < -4` `0x00`, `FR03` formatlama.
-  - 11 program testi + 31 birim testini koşan otomatik test çalıştırıcı (`tests/run_tests.py`), test programları ve teslim rapor/belgeleri.
+  - 14 program testi + 31 birim testini koşan otomatik test çalıştırıcı (`tests/run_tests.py`), test programları ve teslim rapor/belgeleri.
 
 ---
 
